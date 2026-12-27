@@ -74,7 +74,7 @@ Serial monitor runs at 115200 baud.
 
 - [Product definition](docs/product.md)
 - [Architecture notes](docs/architecture.md)
-- [Pin map](docs/pinout.md)
+- [Pin map and wiring guide](docs/pinout.md)
 - [Build and flash](docs/build-and-flash.md)
 - Datasheets and proven passthrough reference code: `docs/reference/`
 - [Teensy Audio Library](https://www.pjrc.com/teensy/td_libs_Audio.html)

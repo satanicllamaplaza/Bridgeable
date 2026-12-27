@@ -7,8 +7,7 @@
 - ILI9341 320x240 SPI display
 - 9V pedal power, 1/4" instrument input and outputs (final hardware plan TBD)
 
-Pin map is intentionally deferred until the hardware baseline pass. The current
-bring-up code's display pins conflict with the Audio Shield and must be fixed.
+Full wiring tables, power notes, and checklist are in `docs/pinout.md`.
 
 ## Signal flow (target)
 
