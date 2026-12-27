@@ -32,11 +32,11 @@ crosses the threshold.
 
 - `octave_down` — current mono zero-crossing sub-octave support voice
 - `support_curve` — threshold/curve gain calculation for the support voice
+- `controls` — clickable rotary encoder input (pins 2/3/4)
+- `ui_bridge` — runtime wiring of EEZ UI variables/actions/screens to app state
 - `audio` — planned audio graph, codec setup, dry/support mix, limiter
 - `pitch` — planned note/frequency detection with smoothing and hysteresis
-- `controls` — planned knobs/encoder input and calibration
 - `settings` — planned persistent presets (threshold, curve, levels)
-- `ui_bridge` — planned mapping of EEZ UI variables/actions to app state
 
 Current `main.cpp` holds the bring-up audio graph and mixes the threshold/curve
 controlled octave-down support voice into the monitor output. Modules will be
@@ -79,5 +79,12 @@ medium curve so guitar notes cross the threshold.
 
 - EEZ Studio project lives in `ui/`.
 - Generated LVGL C files live in `firmware/src/ui/` and are treated as read-only.
+- `ui_bridge` configures the generated widgets at runtime: target-frequency
+  slider range (100-2000 Hz), wet/dry range, transition-curve roller and
+  graphic visibility, main-menu navigation, back navigation, and reset.
+- `controls` reads the clickable rotary encoder (A=2, B=3, switch=4) and sends
+  rotation/click/long-press events to `ui_bridge`.
+- The same `ui_bridge` actions can be driven from the serial bring-up console
+  while the physical encoder is not wired.
 - Visual design: dark/brown/gold palette, 320x240 screens: main menu with meters,
   target frequency menu, wet/dry menu, transition curve menu, reset menu.

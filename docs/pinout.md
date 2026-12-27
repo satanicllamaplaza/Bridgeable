@@ -82,11 +82,38 @@ The XPT2046 touch controller shares the same SPI bus:
 - T_IRQ is optional; pin 22 is now used by display CS, so use another free pin
   if touch interrupts are added later.
 
+## Control input (clickable rotary encoder)
+
+The firmware expects a quadrature rotary encoder with an integrated push
+switch (for example a KY-040 / EC11 module). Internal pull-ups are enabled in
+firmware, so no external resistors are required.
+
+| Encoder pin | Teensy 4.1 pin | Notes |
+|---|---|---|
+| A / CLK | 2 | Interrupt input, one step per detent |
+| B / DT | 3 | Direction input |
+| SW / push switch | 4 | Active low to GND |
+| GND | GND | Common ground |
+| + / VCC | 3.3V | Use 3.3V to keep the encoder outputs at logic level |
+
+Controls:
+
+- Rotate to move the main-menu selection or change the current value.
+- Click to enter the selected screen, confirm a reset choice, or return to the
+  main menu from a settings screen.
+- Long press to return to the main menu from anywhere.
+- If rotation moves the wrong way, swap the A/B wiring or flip
+  `kEncoderDirection` in `firmware/src/app/controls.cpp`.
+
+Until the encoder is wired, the serial monitor has a bring-up console; type
+`h` for the command list.
+
 ## Free pins on Teensy 4.1 with the Audio Shield
 
-Available candidates include 0-5, 9, 14, 16, 17, 22, and the extra Teensy 4.1
+Available candidates include 0, 1, 5, 14, 16, 17, and the extra Teensy 4.1
 pins 24-33 (verify what is physically accessible in the final enclosure).
-Pins 9 and 22 are used by the display in the current firmware.
+Pins 9 and 22 are used by the display, and pins 2/3/4 are used by the encoder
+in the current firmware.
 
 ## Wiring checklist
 
@@ -100,4 +127,9 @@ Pins 9 and 22 are used by the display in the current firmware.
 - [ ] Display SDO/MISO -> pin 12
 - [ ] Display LED/backlight -> VIN through resistor (100-470 ohm)
 - [ ] Touch T_CS tied high or on a free pin (not pin 8) if touch is present
+- [ ] Encoder A/CLK -> pin 2
+- [ ] Encoder B/DT -> pin 3
+- [ ] Encoder SW -> pin 4
+- [ ] Encoder GND -> GND
+- [ ] Encoder +/VCC -> 3.3V
 - [ ] Audio Shield seated on Teensy 4.1

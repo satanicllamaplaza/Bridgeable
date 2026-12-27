@@ -21,13 +21,18 @@ Hardware bring-up is verified on the real Teensy 4.1 setup:
 - First octave-down test voice mixed into the monitor output
   (zero-crossing sub-octave divider, threshold/curve controlled)
 - Threshold + soft/medium/hard transition curve shaping the support level
+- UI controls wired to the app state: threshold slider, transition curve
+  roller + curve graphics, wet/dry slider, main-menu navigation, reset
+- Clickable rotary encoder input (pins 2/3/4) and a temporary serial console
+  for testing before the physical control is wired
 
 Not implemented yet:
 
 - Clean house output split and final analog I/O
-- Wet/dry blend and volume controls wired to the audio path
-- Physical controls and preset storage
-- Full UI variable/action wiring
+- Input/output volume controls wired to the audio path
+- Output limiter and final level calibration
+- Tuner screen and full meter animation
+- Preset storage across power cycles
 
 ## Repository layout
 
@@ -37,7 +42,7 @@ firmware/            PlatformIO project — the one and only BridgeAble firmware
   lv_conf.h
   src/
     main.cpp
-    app/             (planned product modules: audio, controls, presets)
+    app/             product modules (audio, controls, UI bridge, presets)
     ui/              EEZ Studio generated UI export — do not hand-edit
 ui/                  EEZ Studio source project (single source of truth)
 assets/              transition curve image assets
@@ -49,6 +54,29 @@ docs/                product, architecture, build notes, datasheets/reference
 - Edit the design in `ui/Bridgable_ui.eez-project` using EEZ Studio.
 - Export/generate directly into `firmware/src/ui/`.
 - Do not hand-edit files in `firmware/src/ui/`; regenerate them from EEZ Studio.
+- Runtime widget configuration and navigation live in `firmware/src/app/ui_bridge.cpp`.
+
+## Bring-up controls
+
+The physical control is a clickable rotary encoder on pins 2 (A), 3 (B), and
+4 (switch), wired as described in [docs/pinout.md](docs/pinout.md). Rotate to
+move the selection or change a value; click to enter/confirm or return to the
+main menu; long press to return to the main menu.
+
+Until the encoder is wired, the serial monitor can drive the UI and audio
+settings. Type `h` for the command list:
+
+```
+t 500        set threshold Hz (100-2000)
+c 1          curve: 0 soft, 1 medium, 2 hard
+w 50         wet/dry amount (0-100)
+s 2          load screen 1-5
++ / -        rotate UI selection/value
+x            click current UI item
+b            back to main menu
+r            reset settings
+p            print current settings
+```
 
 ## Build and flash
 
@@ -64,16 +92,21 @@ Serial monitor runs at 115200 baud.
 
 ## Known issues / next up
 
-- Test the threshold/curve behavior on guitar. The firmware default threshold
-  is 500 Hz (medium curve) for testing; the EEZ target-frequency slider still
-  has an old 10-20 kHz range and should be updated in EEZ Studio later.
+- Test the wired UI controls and threshold/curve behavior on guitar. The
+  firmware default threshold is 500 Hz with the medium curve.
+- Wet/dry currently scales the maximum octave support level while the dry
+  monitor path stays fixed. At the 50% default the octave support max is half
+  of the earlier fixed 0.7 test level; set it to 100% for the previous level.
+- The EEZ target-frequency slider still has an old 10-20 kHz range and a
+  leftover hidden label binding in the project; `ui_bridge.cpp` overrides the
+  slider range and hides the leftover label at runtime, but the EEZ source
+  should be cleaned up before the next UI export.
+- The Tuner menu entry has no screen yet, and the input/output meters are still
+  static.
 - Display pins are documented in [docs/pinout.md](docs/pinout.md) and verified
   on the hardware.
-- Wet/dry blend, input/output volume, and the transition-curve roller still
-  need full UI/action wiring.
-- EEZ generated UI currently has some mismatched variable bindings (string vs
-  numeric getters) that will be fixed when the UI is wired to real app state.
-- Clean house output, controls, and settings persistence are not built yet.
+- Clean house output, output limiter, input/output volume wiring, and settings
+  persistence are not built yet.
 
 ## Reference
 

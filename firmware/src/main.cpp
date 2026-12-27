@@ -5,6 +5,8 @@
 #include <SD.h>
 #include <SerialFlash.h>
 #include <math.h>
+#include <stdlib.h>
+#include <string.h>
 
 #include <lvgl.h>
 #include <ILI9341_t3.h>
@@ -12,12 +14,13 @@
 // --- EEZ Studio UI ---
 #include "ui.h"
 #include "screens.h"
-#include "actions.h"
 #include "vars.h"
 
 // --- App modules ---
 #include "app/octave_down.h"
 #include "app/support_curve.h"
+#include "app/ui_bridge.h"
+#include "app/controls.h"
 
 // --- Display Hardware Configuration ---
 // Pin 9 is free on the Audio Shield. Pin 22 is also free.
@@ -55,7 +58,8 @@ AudioConnection patchCord6(monitorMix, 0, i2s2, 1);
 AudioControlSGTL5000 sgtl5000_1;
 
 // Monitor mix: dry stays fixed; octave support level is shaped by the
-// threshold/curve and smoothed before reaching the mixer.
+// threshold/curve and the wet/dry amount, then smoothed before reaching the
+// mixer.
 constexpr float kDryGain = 0.7f;
 constexpr float kMaxOctaveGain = 0.7f;
 constexpr float kSupportSmoothingTau = 0.03f;
@@ -71,35 +75,91 @@ void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_ma
     lv_disp_flush_ready(drv);
 }
 
-// --- EEZ Studio UI variables ---
-// Minimal backing state so the generated UI links. Real control/audio wiring
-// comes in the product phase.
-static float ui_input_volume = 0.5f;
-static float ui_output_volume = 0.5f;
-// 500 Hz test default so guitar notes cross the threshold while testing.
-// The UI target-frequency slider range still needs to be updated in EEZ.
-static int32_t ui_target_frequency = 500;
-static float ui_wet_dry_percentage = 50.0f;
-static int32_t ui_transition_curve_index = 1;
+// --- Serial bring-up console ---
+// Lets the UI/audio be tested before the physical encoder is wired.
+namespace {
 
-float get_var_input_volume() { return ui_input_volume; }
-void set_var_input_volume(float value) { ui_input_volume = value; }
+char serialLine[48];
+uint8_t serialLineLength = 0;
 
-float get_var_output_volume() { return ui_output_volume; }
-void set_var_output_volume(float value) { ui_output_volume = value; }
+void printSerialHelp() {
+    Serial.println("Commands:");
+    Serial.println("  h / ?        help");
+    Serial.println("  p            print current settings");
+    Serial.println("  t <hz>       set threshold (100-2000)");
+    Serial.println("  c <0|1|2>    curve: 0 soft, 1 medium, 2 hard");
+    Serial.println("  w <pct>      wet/dry amount (0-100)");
+    Serial.println("  s <1-5>      load screen");
+    Serial.println("  m            main screen");
+    Serial.println("  + / -        rotate UI selection/value");
+    Serial.println("  x / click    click current UI item");
+    Serial.println("  b / back     back to main screen");
+    Serial.println("  r / reset    reset settings to defaults");
+}
 
-int32_t get_var_target_frequency() { return ui_target_frequency; }
-void set_var_target_frequency(int32_t value) { ui_target_frequency = value; }
+void printSerialState() {
+    Serial.print("Threshold: ");
+    Serial.print((long)get_var_target_frequency());
+    Serial.print(" Hz | Curve: ");
+    Serial.print((long)get_var_transition_curve_index());
+    Serial.print(" | Wet/Dry: ");
+    Serial.print(get_var_wet_dry_percentage(), 0);
+    Serial.print("% | Screen: ");
+    Serial.println(uiBridgeCurrentScreen());
+}
 
-float get_var_wet_dry_percentage() { return ui_wet_dry_percentage; }
-void set_var_wet_dry_percentage(float value) { ui_wet_dry_percentage = value; }
+void handleSerialCommand(const char *line) {
+    if (line[0] == '\0') return;
 
-int32_t get_var_transition_curve_index() { return ui_transition_curve_index; }
-void set_var_transition_curve_index(int32_t value) { ui_transition_curve_index = value; }
+    if (strcmp(line, "h") == 0 || strcmp(line, "?") == 0) {
+        printSerialHelp();
+    } else if (strcmp(line, "p") == 0) {
+        printSerialState();
+    } else if (strcmp(line, "r") == 0 || strcmp(line, "reset") == 0) {
+        uiBridgeResetDefaults();
+        Serial.println("Settings reset");
+    } else if (strcmp(line, "b") == 0 || strcmp(line, "back") == 0) {
+        uiBridgeBack();
+    } else if (strcmp(line, "x") == 0 || strcmp(line, "click") == 0) {
+        uiBridgeClick();
+    } else if (strcmp(line, "+") == 0) {
+        uiBridgeRotate(1);
+    } else if (strcmp(line, "-") == 0) {
+        uiBridgeRotate(-1);
+    } else if (strcmp(line, "m") == 0 || strcmp(line, "main") == 0) {
+        uiBridgeGoToScreen(SCREEN_ID_MAIN);
+    } else if (line[0] == 't') {
+        set_var_target_frequency(atoi(line + 1));
+        printSerialState();
+    } else if (line[0] == 'c') {
+        set_var_transition_curve_index(atoi(line + 1));
+        printSerialState();
+    } else if (line[0] == 'w') {
+        set_var_wet_dry_percentage(static_cast<float>(atof(line + 1)));
+        printSerialState();
+    } else if (line[0] == 's') {
+        uiBridgeGoToScreen(atoi(line + 1));
+        printSerialState();
+    } else {
+        Serial.println("Unknown command. Type 'h' for help.");
+    }
+}
 
-// EEZ Studio actions (navigation/touch wiring comes later)
-void action_change_screen(lv_event_t *e) { (void)e; }
-void action_show_graphic(lv_event_t *e) { (void)e; }
+void pollSerialConsole() {
+    while (Serial.available() > 0) {
+        char c = static_cast<char>(Serial.read());
+        if (c == '\r') continue;
+        if (c == '\n') {
+            serialLine[serialLineLength] = '\0';
+            if (serialLineLength > 0) handleSerialCommand(serialLine);
+            serialLineLength = 0;
+        } else if (serialLineLength < sizeof(serialLine) - 1) {
+            serialLine[serialLineLength++] = c;
+        }
+    }
+}
+
+}  // namespace
 
 void setup() {
     Serial.begin(115200);
@@ -136,6 +196,8 @@ void setup() {
     // === Load EEZ Studio UI ===
     Serial.println("[3/3] Loading EEZ Studio UI...");
     ui_init();
+    uiBridgeInit();
+    controlsBegin();
 
     // === Initialize Audio ===
     AudioMemory(AUDIO_MEM_BLOCKS);
@@ -154,10 +216,15 @@ void setup() {
     Serial.println("Frequency detection: ON");
     Serial.println("Octave down: threshold/curve controlled");
     Serial.print("Threshold: ");
-    Serial.print((long)ui_target_frequency);
+    Serial.print((long)get_var_target_frequency());
     Serial.println(" Hz");
     Serial.print("Curve index: ");
-    Serial.println((long)ui_transition_curve_index);
+    Serial.println((long)get_var_transition_curve_index());
+    Serial.print("Wet/Dry: ");
+    Serial.print(get_var_wet_dry_percentage(), 0);
+    Serial.println("%");
+    Serial.println("Encoder: A=2 B=3 SW=4");
+    Serial.println("Serial console: type 'h' for help");
     Serial.println("Display: ACTIVE");
     Serial.println("================================");
 }
@@ -165,6 +232,17 @@ void setup() {
 void loop() {
     // === Process LVGL ===
     lv_timer_handler();
+
+    // === Controls / bring-up console ===
+    ControlEvents controlEvents = controlsPoll();
+    if (controlEvents.rotation != 0) uiBridgeRotate(controlEvents.rotation);
+    if (controlEvents.clicked) uiBridgeClick();
+    if (controlEvents.longPressed) uiBridgeLongPress();
+
+    pollSerialConsole();
+
+    ui_tick();
+    uiBridgeUpdate();
 
     // === Threshold/curve support control ===
     static float supportGain = 0.0f;
@@ -177,12 +255,14 @@ void loop() {
     lastSupportUpdate = now;
 
     float targetSupport = supportCurveGain(
-        octave1.noteFrequency(), static_cast<float>(ui_target_frequency),
-        ui_transition_curve_index);
+        octave1.noteFrequency(),
+        static_cast<float>(get_var_target_frequency()),
+        get_var_transition_curve_index());
     float smoothAlpha = 1.0f - expf(-dt / kSupportSmoothingTau);
     supportGain += (targetSupport - supportGain) * smoothAlpha;
 
-    float wetGain = kMaxOctaveGain * supportGain;
+    float wetMix = get_var_wet_dry_percentage() / 100.0f;
+    float wetGain = kMaxOctaveGain * wetMix * supportGain;
     if (fabsf(wetGain - lastWetGain) > 0.001f) {
         monitorMix.gain(1, wetGain);
         lastWetGain = wetGain;
@@ -198,9 +278,6 @@ void loop() {
         Serial.print(supportGain * 100.0f, 0);
         Serial.println("%");
     }
-
-    // === Update EEZ UI labels ===
-    ui_tick();
 
     // === Periodic Serial Stats ===
     static unsigned long lastStats = 0;
