@@ -494,7 +494,7 @@ void uiBridgeRotate(int delta) {
             if (selected < 0) selected += count;
             lv_roller_set_selected(objects.main_menu_roller,
                                    static_cast<uint16_t>(selected),
-                                   LV_ANIM_OFF);
+                                   LV_ANIM_ON);
             break;
         }
         case SCREEN_ID_TARGET_FREQUENCY_MENU:
@@ -572,27 +572,8 @@ void uiBridgeBack() {
     }
 }
 
-lv_obj_t *screenObjectForId(int screenId) {
-    switch (screenId) {
-        case SCREEN_ID_MAIN:
-            return objects.main;
-        case SCREEN_ID_TARGET_FREQUENCY_MENU:
-            return objects.target_frequency_menu;
-        case SCREEN_ID_WET_DRY_MENU:
-            return objects.wet_dry_menu;
-        case SCREEN_ID_TRANSITION_CURVE_MENU:
-            return objects.transition_curve_menu;
-        case SCREEN_ID_RESET_MENU:
-            return objects.reset_menu;
-        default:
-            return nullptr;
-    }
-}
-
 void uiBridgeGoToScreen(int screenId) {
     if (screenId < _SCREEN_ID_FIRST || screenId > _SCREEN_ID_LAST) return;
-    lv_obj_t *screen = screenObjectForId(screenId);
-    if (!screen) return;
 
     if (screenId == SCREEN_ID_RESET_MENU) {
         resetSelection = 1;
@@ -600,9 +581,7 @@ void uiBridgeGoToScreen(int screenId) {
     }
 
     currentScreenId = screenId;
-    // Load without the generated fade animation: fewer redraws means less
-    // display traffic coupled into the audio path.
-    lv_scr_load_anim(screen, LV_SCR_LOAD_ANIM_NONE, 0, 0, false);
+    loadScreen(static_cast<ScreensEnum>(screenId));
 }
 
 void uiBridgeResetDefaults() {

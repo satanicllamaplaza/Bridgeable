@@ -37,9 +37,6 @@
 #define TFT_MOSI  26
 #define TFT_SCLK  27
 #define TFT_MISO   1
-// Lower SPI clock to reduce edge rate / radiated coupling into the audio path.
-// 30 MHz is the library default; 8 MHz still redraws fast enough for this UI.
-#define TFT_SPI_CLOCK 8000000
 
 // Onboard LED is on pin 13. It is no longer the display SCK, so hold it
 // constant. LOW = off (minimum noise). Set HIGH to keep it lit as a power
@@ -208,7 +205,7 @@ void setup() {
     pinMode(13, OUTPUT);
     digitalWrite(13, TEENSY_LED_ON);
 
-    tft.begin(TFT_SPI_CLOCK);
+    tft.begin();
     tft.setRotation(1);  // 1 = landscape, 320 wide x 240 tall
     tft.fillScreen(ILI9341_BLACK);
     delay(100);
@@ -327,7 +324,6 @@ void loop() {
     // === Input/output meters ===
     static float displayedInputLevel = 0.0f;
     static float displayedOutputLevel = 0.0f;
-    static unsigned long lastMeterUiUpdate = 0;
 
     float inputLevel = displayedInputLevel * expf(-dt / kMeterReleaseTau);
     if (inputPeak.available()) {
@@ -343,12 +339,7 @@ void loop() {
     }
     displayedOutputLevel = outputLevel;
 
-    // Throttle meter redraws: display traffic couples into the audio path, so
-    // update the meter lights at 20 Hz instead of every loop.
-    if (now - lastMeterUiUpdate >= 50) {
-        lastMeterUiUpdate = now;
-        uiBridgeSetMeterLevels(displayedInputLevel, displayedOutputLevel);
-    }
+    uiBridgeSetMeterLevels(displayedInputLevel, displayedOutputLevel);
 
     // === Audio Processing (serial output stays intact) ===
     if (notefreq1.available()) {
