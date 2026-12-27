@@ -1,0 +1,12 @@
+# Build artifacts
+.pio/
+.cache/
+compile_commands.json
+
+# Editor / local backups
+*.bak
+*~
+opencode.json
+
+# OS noise
+.DS_Store
