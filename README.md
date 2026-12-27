@@ -107,7 +107,9 @@ Serial monitor runs at 115200 baud.
   should be cleaned up before the next UI export.
 - The Tuner menu entry has no screen yet.
 - Display pins are documented in [docs/pinout.md](docs/pinout.md) and verified
-  on the hardware.
+  on the hardware. The Teensy onboard LED shares pin 13 with display SCK, so
+  it flickers with display updates and can add clicks to the headphones; see
+  the pinout doc for the LED removal / SPI1 options.
 - Clean house output, output limiter, input/output volume wiring, and settings
   persistence are not built yet.
 

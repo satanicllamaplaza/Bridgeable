@@ -53,6 +53,23 @@ Firmware pin defines in `firmware/src/main.cpp`:
 The `ILI9341_t3` constructor keeps the default hardware SPI pins
 (MOSI 11, SCK 13, MISO 12).
 
+### Onboard LED / pin 13 noise
+
+On the Teensy 4.1 the onboard LED is hardwired to **pin 13**, which is also the
+display SPI clock. The LED therefore flickers with display traffic and its
+current pulses can couple clicks into the headphone output. There is no
+software way to disable that LED independently while the display uses pin 13.
+
+To eliminate the noise, either:
+
+- Remove the onboard LED (or its series resistor) on the Teensy 4.1. Pin 13
+  still works for display SPI; the LED is simply gone.
+- Or move the display off pin 13 to SPI1 (SCK 27, MOSI 26, MISO 1) and use a
+  driver that supports SPI1, freeing pin 13 so firmware can hold the LED off.
+
+If clicks remain after removing the LED, the next step is to reduce display
+update traffic or move the display to its own SPI bus.
+
 ### Backlight resistor
 
 Do **not** connect the display LED/backlight pin directly to VIN — it needs a
