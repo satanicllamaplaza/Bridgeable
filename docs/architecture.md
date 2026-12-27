@@ -28,17 +28,27 @@ The octave-down shifter should keep running continuously and the curve should
 control only the support mix level, avoiding switching glitches when a note
 crosses the threshold.
 
-## Firmware modules (planned under `firmware/src/app/`)
+## Firmware modules (under `firmware/src/app/`)
 
-- `audio` — audio graph, codec setup, dry/support mix, limiter
-- `pitch` — note/frequency detection with smoothing and hysteresis
-- `support` — octave-down voice and threshold/curve gain computation
-- `controls` — knobs/encoder input and calibration
-- `settings` — persistent presets (threshold, curve, levels)
-- `ui_bridge` — maps EEZ UI variables/actions to app state
+- `octave_down` — current mono octave-down test voice (delay-line pitch shifter)
+- `audio` — planned audio graph, codec setup, dry/support mix, limiter
+- `pitch` — planned note/frequency detection with smoothing and hysteresis
+- `support` — planned threshold/curve gain computation for the support voice
+- `controls` — planned knobs/encoder input and calibration
+- `settings` — planned persistent presets (threshold, curve, levels)
+- `ui_bridge` — planned mapping of EEZ UI variables/actions to app state
 
-Current `main.cpp` is the bring-up baseline; code will move into these modules as
-each product feature is built, not as separate prototypes.
+Current `main.cpp` holds the bring-up audio graph and mixes the continuous
+octave-down test voice into the monitor output. Modules will be moved into
+`firmware/src/app/` as each product feature is built, not as separate prototypes.
+
+### Octave-down test voice
+
+`AudioEffectOctaveDown` is a two-tap delay-line pitch shifter: delay taps sweep
+from 512 to 1024 samples while a raised-cosine crossfade hides the tap resets.
+This lowers the input by one octave with roughly 12-23 ms of latency. It is a
+small, serviceable first voice; expect some chorus/comb coloring on guitar,
+which can be refined after the threshold/curve behavior is in place.
 
 ## UI
 

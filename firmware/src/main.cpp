@@ -14,6 +14,9 @@
 #include "actions.h"
 #include "vars.h"
 
+// --- App modules ---
+#include "app/octave_down.h"
+
 // --- Display Hardware Configuration ---
 // Pin 9 is free on the Audio Shield. Pin 22 is also free.
 // RST tied to 3.3V (255 = unused) because pin 8 is Audio Shield I2S RX.
@@ -36,11 +39,22 @@ static lv_color_t disp_buf[320 * BUF_ROWS];
 // --- Audio Objects ---
 AudioInputI2S i2s1;
 AudioAnalyzeNoteFrequency notefreq1;
+AudioEffectOctaveDown octave1;
+AudioMixer4 monitorMix;
 AudioOutputI2S i2s2;
+
+// Dry input goes straight to the monitor mix; octave-down copy is added on top.
 AudioConnection patchCord1(i2s1, 0, notefreq1, 0);
-AudioConnection patchCord2(i2s1, 0, i2s2, 0);
-AudioConnection patchCord3(i2s1, 0, i2s2, 1);
+AudioConnection patchCord2(i2s1, 0, monitorMix, 0);
+AudioConnection patchCord3(i2s1, 0, octave1, 0);
+AudioConnection patchCord4(octave1, 0, monitorMix, 1);
+AudioConnection patchCord5(monitorMix, 0, i2s2, 0);
+AudioConnection patchCord6(monitorMix, 0, i2s2, 1);
 AudioControlSGTL5000 sgtl5000_1;
+
+// Initial monitor mix levels for the octave-down test.
+constexpr float kDryGain = 0.7f;
+constexpr float kOctaveGain = 0.7f;
 
 // --- LVGL Flush Callback ---
 void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map) {
@@ -124,10 +138,15 @@ void setup() {
     sgtl5000_1.volume(0.5);
     notefreq1.begin(0.15);
 
+    monitorMix.gain(0, kDryGain);
+    monitorMix.gain(1, kOctaveGain);
+    monitorMix.gain(2, 0.0f);
+    monitorMix.gain(3, 0.0f);
+
     Serial.println();
     Serial.println("Audio input: LINE IN");
     Serial.println("Frequency detection: ON");
-    Serial.println("Audio passthrough: ON");
+    Serial.println("Octave down: ON");
     Serial.println("Display: ACTIVE");
     Serial.println("================================");
 }
