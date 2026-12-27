@@ -1,6 +1,7 @@
 #ifndef APP_OCTAVE_DOWN_H
 #define APP_OCTAVE_DOWN_H
 
+#include <Arduino.h>
 #include <AudioStream.h>
 #include <stdint.h>
 
