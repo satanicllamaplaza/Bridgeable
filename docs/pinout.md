@@ -70,6 +70,31 @@ to keep the LED lit as a power indicator.
 If clicks ever return with heavy display activity, the next step is to reduce
 display update traffic or add decoupling on the display/backlight supply.
 
+### Residual screen-update noise
+
+Even with the LED off and the display on SPI1, display traffic or display
+current pulses can couple into the analog audio path if the wires or supply
+are shared badly. Firmware mitigations in place:
+
+- Display SPI clock lowered to **8 MHz** (`TFT_SPI_CLOCK` in `main.cpp`) to
+  reduce edge rate and radiated coupling.
+- Meter lights update at **20 Hz** instead of every loop.
+- Screen changes load without the fade animation, and the main-menu roller
+  selection no longer animates.
+
+Hardware checks if noise remains:
+
+- Keep the SPI1 wires (26/27/1) short and away from the audio input and
+  headphone wiring; run a ground wire alongside them.
+- Add bulk + bypass decoupling across the display VCC/GND near the display
+  (for example 100-470 uF electrolytic plus 0.1 uF ceramic) and a 10-100 uF
+  cap across Teensy VIN/GND.
+- Power the display/backlight from a separate filtered 5V feed (or regulator)
+  with a single star ground back to the Teensy, rather than sharing the
+  Teensy 5V rail with the Audio Shield.
+- Test with the backlight temporarily disconnected to see whether the noise
+  is coming from display logic/SPI or from the backlight supply.
+
 ### Backlight resistor
 
 Do **not** connect the display LED/backlight pin directly to VIN — it needs a
