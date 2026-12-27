@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <string.h>
 
 #include "screens.h"
@@ -924,7 +925,9 @@ void create_screen_target_frequency_menu() {
 
 void tick_screen_target_frequency_menu() {
     {
-        const char *new_val = get_var_target_frequency();
+        char buf[24];
+        snprintf(buf, sizeof(buf), "%ld", (long)get_var_target_frequency());
+        const char *new_val = buf;
         const char *cur_val = lv_label_get_text(objects.frequency_label);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.frequency_label;
@@ -1413,7 +1416,9 @@ void create_screen_wet_dry_menu() {
 
 void tick_screen_wet_dry_menu() {
     {
-        const char *new_val = get_var_wet_dry_percentage();
+        char buf[24];
+        snprintf(buf, sizeof(buf), "%d", (int)get_var_wet_dry_percentage());
+        const char *new_val = buf;
         const char *cur_val = lv_label_get_text(objects.frequency_label_1);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.frequency_label_1;
@@ -1422,7 +1427,9 @@ void tick_screen_wet_dry_menu() {
         }
     }
     {
-        const char *new_val = get_var_target_frequency();
+        char buf[24];
+        snprintf(buf, sizeof(buf), "%ld", (long)get_var_target_frequency());
+        const char *new_val = buf;
         const char *cur_val = lv_label_get_text(objects.percentage_label);
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.percentage_label;
