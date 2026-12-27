@@ -58,10 +58,11 @@ docs/                product, architecture, build notes, datasheets/reference
 
 ## Bring-up controls
 
-The physical control is a clickable rotary encoder on pins 2 (A), 3 (B), and
-4 (switch), wired as described in [docs/pinout.md](docs/pinout.md). Rotate to
-move the selection or change a value; click to enter/confirm or return to the
-main menu; long press to return to the main menu.
+The physical control is the SparkFun Rotary Encoder - Illuminated (RGB),
+COM-15141, wired as described in [docs/pinout.md](docs/pinout.md): encoder A
+to pin 2, B to pin 3, C to GND, switch pin 3 to pin 4, and switch/common pin 5
+to GND. Rotate to move the selection or change a value; click to enter/confirm
+or return to the main menu; long press to return to the main menu.
 
 Until the encoder is wired, the serial monitor can drive the UI and audio
 settings. Type `h` for the command list:

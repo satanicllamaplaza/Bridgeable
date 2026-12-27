@@ -17,13 +17,35 @@ constexpr unsigned long kDebounceMs = 30;
 constexpr unsigned long kLongPressMs = 600;
 
 volatile int32_t encoderTicks = 0;
+volatile int8_t encoderQuarterSteps = 0;
+volatile uint8_t encoderState = 0;
 
-void onEncoderA() {
-    // Count one step per full quadrature cycle on the falling edge of A.
-    if (digitalRead(kEncoderPinB) == HIGH) {
-        encoderTicks += kEncoderDirection;
-    } else {
-        encoderTicks -= kEncoderDirection;
+// Gray-code transition table: (previousState << 2) | currentState.
+// State bits are (A << 1) | B. Each full quadrature cycle is one detent.
+const int8_t kQuadratureTable[16] = {
+     0,  1, -1,  0,
+    -1,  0,  0,  1,
+     1,  0,  0, -1,
+     0, -1,  1,  0,
+};
+
+void onEncoderChange() {
+    uint8_t current = static_cast<uint8_t>(
+        (digitalRead(kEncoderPinA) << 1) | digitalRead(kEncoderPinB));
+    int8_t delta =
+        kQuadratureTable[(encoderState << 2) | current];
+    encoderState = current;
+    if (delta == 0) return;
+
+    // Accumulate quarter steps and emit one UI step per full detent.
+    encoderQuarterSteps += delta * kEncoderDirection;
+    while (encoderQuarterSteps >= 4) {
+        encoderQuarterSteps -= 4;
+        encoderTicks++;
+    }
+    while (encoderQuarterSteps <= -4) {
+        encoderQuarterSteps += 4;
+        encoderTicks--;
     }
 }
 
@@ -33,7 +55,13 @@ void controlsBegin() {
     pinMode(kEncoderPinA, INPUT_PULLUP);
     pinMode(kEncoderPinB, INPUT_PULLUP);
     pinMode(kEncoderButtonPin, INPUT_PULLUP);
-    attachInterrupt(digitalPinToInterrupt(kEncoderPinA), onEncoderA, FALLING);
+
+    encoderState = static_cast<uint8_t>(
+        (digitalRead(kEncoderPinA) << 1) | digitalRead(kEncoderPinB));
+    attachInterrupt(digitalPinToInterrupt(kEncoderPinA), onEncoderChange,
+                    CHANGE);
+    attachInterrupt(digitalPinToInterrupt(kEncoderPinB), onEncoderChange,
+                    CHANGE);
 }
 
 ControlEvents controlsPoll() {

@@ -85,16 +85,29 @@ The XPT2046 touch controller shares the same SPI bus:
 ## Control input (clickable rotary encoder)
 
 The firmware expects a quadrature rotary encoder with an integrated push
-switch (for example a KY-040 / EC11 module). Internal pull-ups are enabled in
-firmware, so no external resistors are required.
+switch. The current build is wired for the **SparkFun Rotary Encoder -
+Illuminated (RGB), COM-15141** (EC12-series, 24 detents per rotation).
+Internal pull-ups are enabled in firmware, so no external resistors are
+required for the encoder or switch.
 
-| Encoder pin | Teensy 4.1 pin | Notes |
+The COM-15141 has two rows of pins:
+
+- Bottom 3 pins: `A`, `C` (common), `B`
+- Top 5 pins (LED/switch row): `1` = red LED cathode, `2` = green LED cathode,
+  `3` = switch, `4` = blue LED cathode, `5` = switch/LED common
+
+| COM-15141 pin | Teensy 4.1 pin | Notes |
 |---|---|---|
-| A / CLK | 2 | Interrupt input, one step per detent |
-| B / DT | 3 | Direction input |
-| SW / push switch | 4 | Active low to GND |
-| GND | GND | Common ground |
-| + / VCC | 3.3V | Use 3.3V to keep the encoder outputs at logic level |
+| A (bottom) | 2 | Quadrature input, interrupt |
+| B (bottom) | 3 | Quadrature input, interrupt |
+| C (bottom center) | GND | Encoder common |
+| 3 (top row) | 4 | Push switch, active low to GND |
+| 5 (top row) | GND | Switch common; also LED common anode |
+| 1, 2, 4 (top row) | not connected | RGB LED cathodes (unused for now) |
+
+The RGB LED is not used yet. Because pin 5 is shared between the switch and
+the LED common anode, using the LED later will require revisiting the switch
+wiring (for example, common to 3.3V with an active-high switch input).
 
 Controls:
 
@@ -127,9 +140,10 @@ in the current firmware.
 - [ ] Display SDO/MISO -> pin 12
 - [ ] Display LED/backlight -> VIN through resistor (100-470 ohm)
 - [ ] Touch T_CS tied high or on a free pin (not pin 8) if touch is present
-- [ ] Encoder A/CLK -> pin 2
-- [ ] Encoder B/DT -> pin 3
-- [ ] Encoder SW -> pin 4
-- [ ] Encoder GND -> GND
-- [ ] Encoder +/VCC -> 3.3V
+- [ ] Encoder A (bottom) -> pin 2
+- [ ] Encoder B (bottom) -> pin 3
+- [ ] Encoder C (bottom center) -> GND
+- [ ] Encoder switch pin 3 (top row) -> pin 4
+- [ ] Encoder pin 5 (top row) -> GND
+- [ ] Encoder LED pins 1, 2, 4 -> not connected for now
 - [ ] Audio Shield seated on Teensy 4.1
