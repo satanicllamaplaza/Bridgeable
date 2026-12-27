@@ -4,6 +4,7 @@
 #include <SPI.h>
 #include <SD.h>
 #include <SerialFlash.h>
+#include <math.h>
 
 #include <lvgl.h>
 #include <ILI9341_t3.h>
@@ -16,6 +17,7 @@
 
 // --- App modules ---
 #include "app/octave_down.h"
+#include "app/support_curve.h"
 
 // --- Display Hardware Configuration ---
 // Pin 9 is free on the Audio Shield. Pin 22 is also free.
@@ -52,9 +54,11 @@ AudioConnection patchCord5(monitorMix, 0, i2s2, 0);
 AudioConnection patchCord6(monitorMix, 0, i2s2, 1);
 AudioControlSGTL5000 sgtl5000_1;
 
-// Initial monitor mix levels for the octave-down test.
+// Monitor mix: dry stays fixed; octave support level is shaped by the
+// threshold/curve and smoothed before reaching the mixer.
 constexpr float kDryGain = 0.7f;
-constexpr float kOctaveGain = 0.7f;
+constexpr float kMaxOctaveGain = 0.7f;
+constexpr float kSupportSmoothingTau = 0.03f;
 
 // --- LVGL Flush Callback ---
 void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map) {
@@ -72,7 +76,9 @@ void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_ma
 // comes in the product phase.
 static float ui_input_volume = 0.5f;
 static float ui_output_volume = 0.5f;
-static int32_t ui_target_frequency = 2000;
+// 500 Hz test default so guitar notes cross the threshold while testing.
+// The UI target-frequency slider range still needs to be updated in EEZ.
+static int32_t ui_target_frequency = 500;
 static float ui_wet_dry_percentage = 50.0f;
 static int32_t ui_transition_curve_index = 1;
 
@@ -139,14 +145,19 @@ void setup() {
     notefreq1.begin(0.15);
 
     monitorMix.gain(0, kDryGain);
-    monitorMix.gain(1, kOctaveGain);
+    monitorMix.gain(1, 0.0f);
     monitorMix.gain(2, 0.0f);
     monitorMix.gain(3, 0.0f);
 
     Serial.println();
     Serial.println("Audio input: LINE IN");
     Serial.println("Frequency detection: ON");
-    Serial.println("Octave down: ON");
+    Serial.println("Octave down: threshold/curve controlled");
+    Serial.print("Threshold: ");
+    Serial.print((long)ui_target_frequency);
+    Serial.println(" Hz");
+    Serial.print("Curve index: ");
+    Serial.println((long)ui_transition_curve_index);
     Serial.println("Display: ACTIVE");
     Serial.println("================================");
 }
@@ -155,13 +166,37 @@ void loop() {
     // === Process LVGL ===
     lv_timer_handler();
 
+    // === Threshold/curve support control ===
+    static float supportGain = 0.0f;
+    static float lastWetGain = -1.0f;
+    static unsigned long lastSupportUpdate = 0;
+
+    unsigned long now = millis();
+    float dt = (lastSupportUpdate == 0) ? 0.0f : (now - lastSupportUpdate) / 1000.0f;
+    if (dt > 0.1f) dt = 0.1f;
+    lastSupportUpdate = now;
+
+    float targetSupport = supportCurveGain(
+        octave1.noteFrequency(), static_cast<float>(ui_target_frequency),
+        ui_transition_curve_index);
+    float smoothAlpha = 1.0f - expf(-dt / kSupportSmoothingTau);
+    supportGain += (targetSupport - supportGain) * smoothAlpha;
+
+    float wetGain = kMaxOctaveGain * supportGain;
+    if (fabsf(wetGain - lastWetGain) > 0.001f) {
+        monitorMix.gain(1, wetGain);
+        lastWetGain = wetGain;
+    }
+
     // === Audio Processing (serial output stays intact) ===
     if (notefreq1.available()) {
         float frequency = notefreq1.read();
 
         Serial.print("Frequency: ");
         Serial.print(frequency, 2);
-        Serial.println(" Hz");
+        Serial.print(" Hz | Support: ");
+        Serial.print(supportGain * 100.0f, 0);
+        Serial.println("%");
     }
 
     // === Update EEZ UI labels ===

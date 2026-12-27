@@ -18,14 +18,14 @@ Hardware bring-up is verified on the real Teensy 4.1 setup:
 - ILI9341 320x240 display running the LVGL UI generated from EEZ Studio
 - Mono line-in → headphone monitor passthrough
 - Live monophonic frequency detection on the serial monitor
-- First octave-down test voice mixed continuously into the monitor output
-  (zero-crossing sub-octave divider, fixed dry/octave mix, not yet
-  threshold-controlled)
+- First octave-down test voice mixed into the monitor output
+  (zero-crossing sub-octave divider, threshold/curve controlled)
+- Threshold + soft/medium/hard transition curve shaping the support level
 
 Not implemented yet:
 
-- Threshold/transition-curve control of the octave-down support voice
 - Clean house output split and final analog I/O
+- Wet/dry blend and volume controls wired to the audio path
 - Physical controls and preset storage
 - Full UI variable/action wiring
 
@@ -64,15 +64,16 @@ Serial monitor runs at 115200 baud.
 
 ## Known issues / next up
 
-- The octave-down test voice currently runs continuously at a fixed monitor
-  mix. Listen for pitch quality, latency, and artifacts before adding the
-  threshold and curve control.
+- Test the threshold/curve behavior on guitar. The firmware default threshold
+  is 500 Hz (medium curve) for testing; the EEZ target-frequency slider still
+  has an old 10-20 kHz range and should be updated in EEZ Studio later.
 - Display pins are documented in [docs/pinout.md](docs/pinout.md) and verified
   on the hardware.
+- Wet/dry blend, input/output volume, and the transition-curve roller still
+  need full UI/action wiring.
 - EEZ generated UI currently has some mismatched variable bindings (string vs
   numeric getters) that will be fixed when the UI is wired to real app state.
-- Threshold/curve support logic, clean house output, controls, and settings
-  persistence are not built yet.
+- Clean house output, controls, and settings persistence are not built yet.
 
 ## Reference
 

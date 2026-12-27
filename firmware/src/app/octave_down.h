@@ -16,6 +16,9 @@ public:
 
     virtual void update(void) override;
 
+    // Most recent tracked input frequency in Hz, or 0 when no note is active.
+    float noteFrequency() const { return detectedFrequency; }
+
 private:
     audio_block_t *inputQueueArray[1];
 
@@ -34,6 +37,7 @@ private:
     bool toneActive;
     uint32_t lastCrossingSample;
     uint32_t sampleCount;
+    volatile float detectedFrequency;
 
     // Output smoothing
     float toneGain;

@@ -40,6 +40,7 @@ AudioEffectOctaveDown::AudioEffectOctaveDown()
       toneActive(false),
       lastCrossingSample(0),
       sampleCount(0),
+      detectedFrequency(0.0f),
       toneGain(0.0f),
       outputLp(0.0f) {}
 
@@ -70,6 +71,7 @@ void AudioEffectOctaveDown::update(void) {
             phaseIncrement = 0.0f;
             phase = 0.0f;
             phaseToggle = 1;
+            detectedFrequency = 0.0f;
         } else {
             // Hysteresis comparator: wait for a negative swing, then a positive
             // swing, giving one clean rising zero crossing per input period.
@@ -92,6 +94,9 @@ void AudioEffectOctaveDown::update(void) {
                         phaseToggle = !phaseToggle;
                         phase = phaseToggle ? 0.5f : 0.0f;
                         toneActive = true;
+                        detectedFrequency =
+                            static_cast<float>(AUDIO_SAMPLE_RATE_EXACT) /
+                            static_cast<float>(interval);
                     }
                 }
             }
