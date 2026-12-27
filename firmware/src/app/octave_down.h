@@ -5,9 +5,11 @@
 #include <AudioStream.h>
 #include <stdint.h>
 
-// Simple mono octave-down pitch shifter.
-// Uses two overlapping delay taps swept at half speed with a raised-cosine
-// crossfade. Reads the input at 0.5x speed, lowering pitch by one octave.
+// Monophonic octave-down support voice.
+// Tracks rising zero crossings of the input, measures the note period, and
+// generates a phase-locked triangle wave at half the input frequency.
+// This is a sub-octave divider rather than a delay-line pitch shifter, so it
+// stays clean on single notes and has no comb-filter sidebands.
 class AudioEffectOctaveDown : public AudioStream {
 public:
     AudioEffectOctaveDown();
@@ -16,11 +18,26 @@ public:
 
 private:
     audio_block_t *inputQueueArray[1];
-    int16_t buffer[2048];
-    uint16_t writeIndex;
-    float phase;
 
-    float readFractional(float pos) const;
+    // Input conditioning / envelope
+    float dcPrevIn;
+    float dcPrevOut;
+    float detectorLp;
+    float envelope;
+
+    // Octave divider / oscillator
+    float phase;
+    float phaseIncrement;
+    int phaseToggle;
+    bool armed;
+    bool hasCrossing;
+    bool toneActive;
+    uint32_t lastCrossingSample;
+    uint32_t sampleCount;
+
+    // Output smoothing
+    float toneGain;
+    float outputLp;
 };
 
 #endif

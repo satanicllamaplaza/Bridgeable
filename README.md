@@ -19,7 +19,8 @@ Hardware bring-up is verified on the real Teensy 4.1 setup:
 - Mono line-in → headphone monitor passthrough
 - Live monophonic frequency detection on the serial monitor
 - First octave-down test voice mixed continuously into the monitor output
-  (fixed dry/octave mix, not yet threshold-controlled)
+  (zero-crossing sub-octave divider, fixed dry/octave mix, not yet
+  threshold-controlled)
 
 Not implemented yet:
 

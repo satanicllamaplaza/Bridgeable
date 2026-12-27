@@ -30,7 +30,7 @@ crosses the threshold.
 
 ## Firmware modules (under `firmware/src/app/`)
 
-- `octave_down` — current mono octave-down test voice (delay-line pitch shifter)
+- `octave_down` — current mono zero-crossing sub-octave support voice
 - `audio` — planned audio graph, codec setup, dry/support mix, limiter
 - `pitch` — planned note/frequency detection with smoothing and hysteresis
 - `support` — planned threshold/curve gain computation for the support voice
@@ -44,11 +44,14 @@ octave-down test voice into the monitor output. Modules will be moved into
 
 ### Octave-down test voice
 
-`AudioEffectOctaveDown` is a two-tap delay-line pitch shifter: delay taps sweep
-from 512 to 1024 samples while a raised-cosine crossfade hides the tap resets.
-This lowers the input by one octave with roughly 12-23 ms of latency. It is a
-small, serviceable first voice; expect some chorus/comb coloring on guitar,
-which can be refined after the threshold/curve behavior is in place.
+`AudioEffectOctaveDown` is a monophonic sub-octave divider: it detects rising
+zero crossings of the input, measures the note period, and generates a
+phase-locked triangle wave at half the input frequency. It is not a delay-line
+pitch shifter, so it avoids the comb-filter/sideband artifacts that made the
+first attempt sound like the wrong interval. The voice follows the input
+envelope and gates off on silence; it is still a synth-like support tone rather
+than a timbre-preserving pitch shift, which is fine for the assistive monitor
+role.
 
 ## UI
 
