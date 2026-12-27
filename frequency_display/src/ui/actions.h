@@ -7,9 +7,6 @@
 extern "C" {
 #endif
 
-extern void action_change_screen(lv_event_t * e);
-extern void action_show_graphic(lv_event_t * e);
-
 #ifdef __cplusplus
 }
 #endif

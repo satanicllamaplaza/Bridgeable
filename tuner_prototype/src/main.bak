@@ -1,0 +1,88 @@
+#include <Arduino.h>
+#include <Audio.h>
+#include <Wire.h>
+#include <SPI.h>
+#include <SD.h>
+#include <SerialFlash.h>
+
+// Audio input
+AudioInputI2S i2s1;
+
+// Frequency analyzer
+AudioAnalyzeNoteFrequency notefreq1;
+
+// Audio output
+AudioOutputI2S i2s2;
+
+// Audio connections
+AudioConnection patchCord1(i2s1, 0, notefreq1, 0);
+
+AudioConnection patchCord2(i2s1, 0, i2s2, 0);
+AudioConnection patchCord3(i2s1, 0, i2s2, 1);
+
+// Audio Shield
+AudioControlSGTL5000 sgtl5000_1;
+
+
+void setup()
+{
+    Serial.begin(115200);
+
+    delay(1000);
+
+    Serial.println();
+    Serial.println("================================");
+    Serial.println("Teensy Frequency Detector");
+    Serial.println("================================");
+
+    // Give the Audio library MUCH more memory.
+    AudioMemory(80);
+
+    // Initialize Audio Shield
+    sgtl5000_1.enable();
+
+    // Use LINE IN
+    sgtl5000_1.inputSelect(AUDIO_INPUT_LINEIN);
+
+    // Output volume
+    sgtl5000_1.volume(0.5);
+
+    // Start frequency detector
+    notefreq1.begin(0.15);
+
+    Serial.println("Audio input: LINE IN");
+    Serial.println("Frequency detection: ON");
+    Serial.println("Audio passthrough: ON");
+    Serial.println();
+}
+
+
+void loop()
+{
+    // Print detected frequency
+    if (notefreq1.available())
+    {
+        float frequency = notefreq1.read();
+
+        Serial.print("Frequency: ");
+        Serial.print(frequency, 2);
+        Serial.println(" Hz");
+    }
+
+    // Print CPU/memory statistics every second
+    static unsigned long lastPrint = 0;
+
+    if (millis() - lastPrint >= 1000)
+    {
+        lastPrint = millis();
+
+        Serial.print("CPU: ");
+        Serial.print(AudioProcessorUsage());
+        Serial.print("%  |  Max CPU: ");
+        Serial.print(AudioProcessorUsageMax());
+        Serial.print("%  |  Memory: ");
+        Serial.print(AudioMemoryUsage());
+        Serial.print(" / 80  |  Max Memory: ");
+        Serial.println(AudioMemoryUsageMax());
+    }
+}

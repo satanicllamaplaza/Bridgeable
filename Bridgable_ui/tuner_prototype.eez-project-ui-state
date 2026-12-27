@@ -1,9 +1,6 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[Bridgable_ui.eez-project]:/userPages/0",
-    "selectedGlobalVariableObject": "[Bridgable_ui.eez-project]:/variables/globalVariables/3",
-    "selectedThemeObject": "[Bridgable_ui.eez-project]:/themes/0",
-    "selectedThemeColorObject": "[Bridgable_ui.eez-project]:/colors/5",
+    "selectedUserPageObject": "[tuner_prototype.eez-project]:/userPages/0",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
     }
@@ -199,11 +196,11 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#857fc7e8-ebca-4996-9818-db87263d357a",
+                  "id": "#879778ac-c5a6-477c-8eb2-dd6dbf92e451",
                   "name": "tuner_menu",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[Bridgable_ui.eez-project]:/userPages/0",
+                    "objectPath": "[tuner_prototype.eez-project]:/userPages/0",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1203,6 +1200,23 @@
         "secondToPx": 200,
         "scrollLeft": 0
       }
+    },
+    "[tuner_prototype.eez-project]:/userPages/0[flow-state]": {
+      "selectionFront": {},
+      "selectionBack": {},
+      "transform": {
+        "translate": {
+          "x": -102,
+          "y": -168.125
+        },
+        "scale": 1.5
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
     }
   },
   "activeOutputSection": 0,
@@ -1224,7 +1238,7 @@
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 2,
+  "flowZoom": 1.5,
   "implementationLanguage": "C",
   "openDialogDefaultPath": "/home/oopsbox/Documents/projects/coding_projects/BridgeAble/version_1.0/assets/hard_transition_curve.PNG"
 }

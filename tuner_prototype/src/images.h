@@ -1,15 +1,11 @@
 #ifndef EEZ_LVGL_UI_IMAGES_H
 #define EEZ_LVGL_UI_IMAGES_H
 
-#include <lvgl/lvgl.h>
+#include <lvgl.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-extern const lv_img_dsc_t img_hard_transition_curve;
-extern const lv_img_dsc_t img_medium_transition__curve;
-extern const lv_img_dsc_t img_soft_transition__curv;
 
 #ifndef EXT_IMG_DESC_T
 #define EXT_IMG_DESC_T
@@ -19,7 +15,7 @@ typedef struct _ext_img_desc_t {
 } ext_img_desc_t;
 #endif
 
-extern const ext_img_desc_t images[3];
+extern const ext_img_desc_t images[1];
 
 #ifdef __cplusplus
 }
