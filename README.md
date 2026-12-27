@@ -23,6 +23,9 @@ Hardware bring-up is verified on the real Teensy 4.1 setup:
 - Threshold + soft/medium/hard transition curve shaping the support level
 - UI controls wired to the app state: threshold slider, transition curve
   roller + curve graphics, wet/dry slider, main-menu navigation, reset
+- Live input and output peak meters on every screen
+- Dry/wet crossfade: 0% dry instrument only, 50% equal amounts, 100% octave
+  support only
 - Clickable rotary encoder input (pins 2/3/4) and a temporary serial console
   for testing before the physical control is wired
 
@@ -31,7 +34,7 @@ Not implemented yet:
 - Clean house output split and final analog I/O
 - Input/output volume controls wired to the audio path
 - Output limiter and final level calibration
-- Tuner screen and full meter animation
+- Tuner screen
 - Preset storage across power cycles
 
 ## Repository layout
@@ -93,17 +96,16 @@ Serial monitor runs at 115200 baud.
 
 ## Known issues / next up
 
-- Test the wired UI controls and threshold/curve behavior on guitar. The
-  firmware default threshold is 500 Hz with the medium curve.
-- Wet/dry currently scales the maximum octave support level while the dry
-  monitor path stays fixed. At the 50% default the octave support max is half
-  of the earlier fixed 0.7 test level; set it to 100% for the previous level.
+- Test the wired UI controls, threshold/curve behavior, and meters on guitar.
+  The firmware default threshold is 500 Hz with the medium curve.
+- Wet/dry is now a crossfade: 0% dry only, 50% equal amounts of dry and
+  octave support, 100% support only (no dry instrument). The octave support
+  is still shaped by the threshold/transition curve.
 - The EEZ target-frequency slider still has an old 10-20 kHz range and a
   leftover hidden label binding in the project; `ui_bridge.cpp` overrides the
   slider range and hides the leftover label at runtime, but the EEZ source
   should be cleaned up before the next UI export.
-- The Tuner menu entry has no screen yet, and the input/output meters are still
-  static.
+- The Tuner menu entry has no screen yet.
 - Display pins are documented in [docs/pinout.md](docs/pinout.md) and verified
   on the hardware.
 - Clean house output, output limiter, input/output volume wiring, and settings

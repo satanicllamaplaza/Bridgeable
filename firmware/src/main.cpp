@@ -47,6 +47,8 @@ AudioAnalyzeNoteFrequency notefreq1;
 AudioEffectOctaveDown octave1;
 AudioMixer4 monitorMix;
 AudioOutputI2S i2s2;
+AudioAnalyzePeak inputPeak;
+AudioAnalyzePeak outputPeak;
 
 // Dry input goes straight to the monitor mix; octave-down copy is added on top.
 AudioConnection patchCord1(i2s1, 0, notefreq1, 0);
@@ -55,14 +57,19 @@ AudioConnection patchCord3(i2s1, 0, octave1, 0);
 AudioConnection patchCord4(octave1, 0, monitorMix, 1);
 AudioConnection patchCord5(monitorMix, 0, i2s2, 0);
 AudioConnection patchCord6(monitorMix, 0, i2s2, 1);
+AudioConnection patchCord7(i2s1, 0, inputPeak, 0);
+AudioConnection patchCord8(monitorMix, 0, outputPeak, 0);
 AudioControlSGTL5000 sgtl5000_1;
 
-// Monitor mix: dry stays fixed; octave support level is shaped by the
-// threshold/curve and the wet/dry amount, then smoothed before reaching the
-// mixer.
-constexpr float kDryGain = 0.7f;
-constexpr float kMaxOctaveGain = 0.7f;
+// Monitor mix: dry (natural instrument) and wet (octave support) are a
+// crossfade. 0% = dry only, 50% = equal amounts of both, 100% = wet only.
+// Both sides share the same maximum gain so the total stays safe, and the
+// octave side is still shaped by the threshold/transition curve.
+constexpr float kMaxMonitorGain = 0.7f;
 constexpr float kSupportSmoothingTau = 0.03f;
+constexpr float kMixSmoothingTau = 0.02f;
+constexpr float kMeterFloorDb = -48.0f;
+constexpr float kMeterReleaseTau = 0.30f;
 
 // --- LVGL Flush Callback ---
 void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map) {
@@ -81,6 +88,15 @@ namespace {
 
 char serialLine[48];
 uint8_t serialLineLength = 0;
+
+float peakToMeterLevel(float peak) {
+    if (!(peak > 0.0001f)) return 0.0f;
+    float db = 20.0f * log10f(peak);
+    float level = (db - kMeterFloorDb) / (0.0f - kMeterFloorDb);
+    if (level < 0.0f) return 0.0f;
+    if (level > 1.0f) return 1.0f;
+    return level;
+}
 
 void printSerialHelp() {
     Serial.println("Commands:");
@@ -206,7 +222,8 @@ void setup() {
     sgtl5000_1.volume(0.5);
     notefreq1.begin(0.15);
 
-    monitorMix.gain(0, kDryGain);
+    float initialWetMix = get_var_wet_dry_percentage() / 100.0f;
+    monitorMix.gain(0, kMaxMonitorGain * (1.0f - initialWetMix));
     monitorMix.gain(1, 0.0f);
     monitorMix.gain(2, 0.0f);
     monitorMix.gain(3, 0.0f);
@@ -244,9 +261,12 @@ void loop() {
     ui_tick();
     uiBridgeUpdate();
 
-    // === Threshold/curve support control ===
+    // === Threshold/curve support + dry/wet mix ===
     static float supportGain = 0.0f;
-    static float lastWetGain = -1.0f;
+    static float currentDryGain = -1.0f;
+    static float currentWetGain = -1.0f;
+    static float lastAppliedDryGain = -1.0f;
+    static float lastAppliedWetGain = -1.0f;
     static unsigned long lastSupportUpdate = 0;
 
     unsigned long now = millis();
@@ -262,11 +282,46 @@ void loop() {
     supportGain += (targetSupport - supportGain) * smoothAlpha;
 
     float wetMix = get_var_wet_dry_percentage() / 100.0f;
-    float wetGain = kMaxOctaveGain * wetMix * supportGain;
-    if (fabsf(wetGain - lastWetGain) > 0.001f) {
-        monitorMix.gain(1, wetGain);
-        lastWetGain = wetGain;
+    float targetDryGain = kMaxMonitorGain * (1.0f - wetMix);
+    float targetWetGain = kMaxMonitorGain * wetMix * supportGain;
+
+    if (currentDryGain < 0.0f) {
+        currentDryGain = targetDryGain;
+        currentWetGain = targetWetGain;
+    } else {
+        float mixAlpha = 1.0f - expf(-dt / kMixSmoothingTau);
+        currentDryGain += (targetDryGain - currentDryGain) * mixAlpha;
+        currentWetGain += (targetWetGain - currentWetGain) * mixAlpha;
     }
+
+    if (fabsf(currentDryGain - lastAppliedDryGain) > 0.0005f) {
+        monitorMix.gain(0, currentDryGain);
+        lastAppliedDryGain = currentDryGain;
+    }
+    if (fabsf(currentWetGain - lastAppliedWetGain) > 0.0005f) {
+        monitorMix.gain(1, currentWetGain);
+        lastAppliedWetGain = currentWetGain;
+    }
+
+    // === Input/output meters ===
+    static float displayedInputLevel = 0.0f;
+    static float displayedOutputLevel = 0.0f;
+
+    float inputLevel = displayedInputLevel * expf(-dt / kMeterReleaseTau);
+    if (inputPeak.available()) {
+        float level = peakToMeterLevel(inputPeak.read());
+        if (level > inputLevel) inputLevel = level;
+    }
+    displayedInputLevel = inputLevel;
+
+    float outputLevel = displayedOutputLevel * expf(-dt / kMeterReleaseTau);
+    if (outputPeak.available()) {
+        float level = peakToMeterLevel(outputPeak.read());
+        if (level > outputLevel) outputLevel = level;
+    }
+    displayedOutputLevel = outputLevel;
+
+    uiBridgeSetMeterLevels(displayedInputLevel, displayedOutputLevel);
 
     // === Audio Processing (serial output stays intact) ===
     if (notefreq1.available()) {

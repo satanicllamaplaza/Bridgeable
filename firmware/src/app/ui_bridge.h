@@ -11,6 +11,10 @@
 void uiBridgeInit();
 void uiBridgeUpdate();
 
+// Drive the input/output level meters (normalized 0..1 levels) on the active
+// screen. Called from the audio meter processing in main.cpp.
+void uiBridgeSetMeterLevels(float inputLevel, float outputLevel);
+
 // Input actions used by the physical encoder and the serial bring-up console.
 void uiBridgeRotate(int delta);
 void uiBridgeClick();

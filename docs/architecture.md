@@ -71,9 +71,26 @@ threshold:
 | Hard (2) | 0.25 octave | 0.5 octave |
 
 Below the transition the support gain is 0; above it is 1. The gain is smoothed
-before updating the monitor mixer wet channel. The dry monitor path stays at a
-fixed level for now. The firmware test default is 500 Hz threshold with the
-medium curve so guitar notes cross the threshold.
+before updating the monitor mixer wet channel. The firmware test default is
+500 Hz threshold with the medium curve so guitar notes cross the threshold.
+
+### Dry/wet monitor mix and meters
+
+The monitor mix is a crossfade between the natural instrument (dry) and the
+octave support voice (wet):
+
+- 0% wet: dry instrument only
+- 50% wet: equal amounts of dry and support
+- 100% wet: support tone only, with no dry instrument
+
+Both sides share a 0.7 maximum gain so the combined monitor level stays safe;
+the wet side is multiplied by the threshold/curve support gain. Dry and wet
+gains are smoothed before reaching the mixer to avoid clicks.
+
+`AudioAnalyzePeak` taps the mono line input and the monitor mixer output for
+the on-screen input/output meters. The meter levels use a -48 dB to 0 dB scale
+with fast attack and a 300 ms release, and `ui_bridge` lights the matching
+segments on whichever screen is active.
 
 ## UI
 
@@ -81,7 +98,8 @@ medium curve so guitar notes cross the threshold.
 - Generated LVGL C files live in `firmware/src/ui/` and are treated as read-only.
 - `ui_bridge` configures the generated widgets at runtime: target-frequency
   slider range (100-2000 Hz), wet/dry range, transition-curve roller and
-  graphic visibility, main-menu navigation, back navigation, and reset.
+  graphic visibility, main-menu navigation, back navigation, reset, and the
+  input/output meter segment lights on every screen.
 - `controls` reads the clickable rotary encoder (A=2, B=3, switch=4) and sends
   rotation/click/long-press events to `ui_bridge`.
 - The same `ui_bridge` actions can be driven from the serial bring-up console

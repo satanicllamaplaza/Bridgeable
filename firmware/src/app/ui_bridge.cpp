@@ -36,6 +36,18 @@ int32_t lastTargetFrequency = -1;
 int32_t lastWetDryValue = -1;
 int32_t lastCurveIndex = -1;
 
+constexpr int kMeterScreenCount = 5;
+constexpr int kMeterSegmentCount = 12;
+constexpr lv_opa_t kMeterLitOpacity = LV_OPA_COVER;
+constexpr lv_opa_t kMeterOffOpacity = 32;
+
+// Segment order is bottom to top:
+// 0-10, 10-20, ..., 90-95, max, peak.
+lv_obj_t *inputMeterLights[kMeterScreenCount][kMeterSegmentCount] = {};
+lv_obj_t *outputMeterLights[kMeterScreenCount][kMeterSegmentCount] = {};
+uint16_t lastInputMeterMask[kMeterScreenCount];
+uint16_t lastOutputMeterMask[kMeterScreenCount];
+
 int32_t clampInt32(int32_t value, int32_t low, int32_t high) {
     if (value < low) return low;
     if (value > high) return high;
@@ -172,6 +184,167 @@ void attachBackClick(lv_obj_t *obj) {
     lv_obj_add_event_cb(obj, onBackClicked, LV_EVENT_CLICKED, nullptr);
 }
 
+uint16_t meterLevelToMask(float level) {
+    if (!(level > 0.0f)) return 0;
+    if (level > 1.0f) level = 1.0f;
+    int lit = static_cast<int>(level * kMeterSegmentCount) + 1;
+    if (lit > kMeterSegmentCount) lit = kMeterSegmentCount;
+    return static_cast<uint16_t>((1u << lit) - 1u);
+}
+
+void applyMeterMask(lv_obj_t *const lights[kMeterSegmentCount],
+                    uint16_t mask) {
+    for (int i = 0; i < kMeterSegmentCount; ++i) {
+        if (!lights[i]) continue;
+        lv_opa_t opa =
+            (mask & (1u << i)) ? kMeterLitOpacity : kMeterOffOpacity;
+        lv_obj_set_style_bg_opa(lights[i], opa,
+                                LV_PART_MAIN | LV_STATE_DEFAULT);
+    }
+}
+
+void initMeterWidgets() {
+    for (int s = 0; s < kMeterScreenCount; ++s) {
+        lastInputMeterMask[s] = 0xFFFF;
+        lastOutputMeterMask[s] = 0xFFFF;
+    }
+
+    // Main screen (screen index 0)
+    inputMeterLights[0][0] = objects.input_0_to_10_light;
+    inputMeterLights[0][1] = objects.input_10_to_20_light;
+    inputMeterLights[0][2] = objects.input_20_to_30_light;
+    inputMeterLights[0][3] = objects.input_30_to_40_light;
+    inputMeterLights[0][4] = objects.input_40_to_50_light;
+    inputMeterLights[0][5] = objects.input_50_to_60_light;
+    inputMeterLights[0][6] = objects.input_60_to_70_light;
+    inputMeterLights[0][7] = objects.input_70_to_80_light;
+    inputMeterLights[0][8] = objects.input_80_to_90_light;
+    inputMeterLights[0][9] = objects.input_90_to_95_light;
+    inputMeterLights[0][10] = objects.input_max_light;
+    inputMeterLights[0][11] = objects.input_peak_light;
+
+    outputMeterLights[0][0] = objects.output_0_to_10_light;
+    outputMeterLights[0][1] = objects.output_10_to_20_light;
+    outputMeterLights[0][2] = objects.output_20_to_30_light;
+    outputMeterLights[0][3] = objects.output_30_to_40_light;
+    outputMeterLights[0][4] = objects.output_40_to_50_light;
+    outputMeterLights[0][5] = objects.output_50_to_60_light;
+    outputMeterLights[0][6] = objects.output_60_to_70_light;
+    outputMeterLights[0][7] = objects.output_70_to_80_light;
+    outputMeterLights[0][8] = objects.output_80_to_90_light;
+    outputMeterLights[0][9] = objects.output_90_to_95_light;
+    outputMeterLights[0][10] = objects.output_max_light;
+    outputMeterLights[0][11] = objects.output_peak_light;
+
+    // Target frequency screen (screen index 1)
+    inputMeterLights[1][0] = objects.input_0_to_11;
+    inputMeterLights[1][1] = objects.input_10_to_21;
+    inputMeterLights[1][2] = objects.input_20_to_31;
+    inputMeterLights[1][3] = objects.input_30_to_41;
+    inputMeterLights[1][4] = objects.input_40_to_51;
+    inputMeterLights[1][5] = objects.input_50_to_61;
+    inputMeterLights[1][6] = objects.input_60_to_71;
+    inputMeterLights[1][7] = objects.input_70_to_81;
+    inputMeterLights[1][8] = objects.input_80_to_91;
+    inputMeterLights[1][9] = objects.input_90_to_96;
+    inputMeterLights[1][10] = objects.input_max_light_1;
+    inputMeterLights[1][11] = objects.input_peak_light_1;
+
+    outputMeterLights[1][0] = objects.output_0_to_11;
+    outputMeterLights[1][1] = objects.output_10_to_21;
+    outputMeterLights[1][2] = objects.output_20_to_31;
+    outputMeterLights[1][3] = objects.output_30_to_41;
+    outputMeterLights[1][4] = objects.output_40_to_51;
+    outputMeterLights[1][5] = objects.output_50_to_61;
+    outputMeterLights[1][6] = objects.output_60_to_71;
+    outputMeterLights[1][7] = objects.output_70_to_81;
+    outputMeterLights[1][8] = objects.output_80_to_91;
+    outputMeterLights[1][9] = objects.output_90_to_96;
+    outputMeterLights[1][10] = objects.output_max_light_1;
+    outputMeterLights[1][11] = objects.output_peak_light_1;
+
+    // Wet/dry screen (screen index 2)
+    inputMeterLights[2][0] = objects.input_0_to_12;
+    inputMeterLights[2][1] = objects.input_10_to_22;
+    inputMeterLights[2][2] = objects.input_20_to_32;
+    inputMeterLights[2][3] = objects.input_30_to_42;
+    inputMeterLights[2][4] = objects.input_40_to_52;
+    inputMeterLights[2][5] = objects.input_50_to_62;
+    inputMeterLights[2][6] = objects.input_60_to_72;
+    inputMeterLights[2][7] = objects.input_70_to_82;
+    inputMeterLights[2][8] = objects.input_80_to_92;
+    inputMeterLights[2][9] = objects.input_90_to_97;
+    inputMeterLights[2][10] = objects.input_max_light_2;
+    inputMeterLights[2][11] = objects.input_peak_light_2;
+
+    outputMeterLights[2][0] = objects.output_0_to_12;
+    outputMeterLights[2][1] = objects.output_10_to_22;
+    outputMeterLights[2][2] = objects.output_20_to_32;
+    outputMeterLights[2][3] = objects.output_30_to_42;
+    outputMeterLights[2][4] = objects.output_40_to_52;
+    outputMeterLights[2][5] = objects.output_50_to_62;
+    outputMeterLights[2][6] = objects.output_60_to_72;
+    outputMeterLights[2][7] = objects.output_70_to_82;
+    outputMeterLights[2][8] = objects.output_80_to_92;
+    outputMeterLights[2][9] = objects.output_90_to_97;
+    outputMeterLights[2][10] = objects.output_max_light_2;
+    outputMeterLights[2][11] = objects.output_peak_light_2;
+
+    // Transition curve screen (screen index 3)
+    inputMeterLights[3][0] = objects.input_0_to_13;
+    inputMeterLights[3][1] = objects.input_10_to_23;
+    inputMeterLights[3][2] = objects.input_20_to_33;
+    inputMeterLights[3][3] = objects.input_30_to_43;
+    inputMeterLights[3][4] = objects.input_40_to_53;
+    inputMeterLights[3][5] = objects.input_50_to_63;
+    inputMeterLights[3][6] = objects.input_60_to_73;
+    inputMeterLights[3][7] = objects.input_70_to_83;
+    inputMeterLights[3][8] = objects.input_80_to_93;
+    inputMeterLights[3][9] = objects.input_90_to_98;
+    inputMeterLights[3][10] = objects.input_max_light_3;
+    inputMeterLights[3][11] = objects.input_peak_light_3;
+
+    outputMeterLights[3][0] = objects.output_0_to_13;
+    outputMeterLights[3][1] = objects.output_10_to_23;
+    outputMeterLights[3][2] = objects.output_20_to_33;
+    outputMeterLights[3][3] = objects.output_30_to_43;
+    outputMeterLights[3][4] = objects.output_40_to_53;
+    outputMeterLights[3][5] = objects.output_50_to_63;
+    outputMeterLights[3][6] = objects.output_60_to_73;
+    outputMeterLights[3][7] = objects.output_70_to_83;
+    outputMeterLights[3][8] = objects.output_80_to_93;
+    outputMeterLights[3][9] = objects.output_90_to_98;
+    outputMeterLights[3][10] = objects.output_max_light_3;
+    outputMeterLights[3][11] = objects.output_peak_light_3;
+
+    // Reset screen (screen index 4)
+    inputMeterLights[4][0] = objects.input_0_to_14;
+    inputMeterLights[4][1] = objects.input_10_to_24;
+    inputMeterLights[4][2] = objects.input_20_to_34;
+    inputMeterLights[4][3] = objects.input_30_to_44;
+    inputMeterLights[4][4] = objects.input_40_to_54;
+    inputMeterLights[4][5] = objects.input_50_to_64;
+    inputMeterLights[4][6] = objects.input_60_to_74;
+    inputMeterLights[4][7] = objects.input_70_to_84;
+    inputMeterLights[4][8] = objects.input_80_to_94;
+    inputMeterLights[4][9] = objects.input_90_to_99;
+    inputMeterLights[4][10] = objects.input_max_light_4;
+    inputMeterLights[4][11] = objects.input_peak_light_4;
+
+    outputMeterLights[4][0] = objects.output_0_to_14;
+    outputMeterLights[4][1] = objects.output_10_to_24;
+    outputMeterLights[4][2] = objects.output_20_to_34;
+    outputMeterLights[4][3] = objects.output_30_to_44;
+    outputMeterLights[4][4] = objects.output_40_to_54;
+    outputMeterLights[4][5] = objects.output_50_to_64;
+    outputMeterLights[4][6] = objects.output_60_to_74;
+    outputMeterLights[4][7] = objects.output_70_to_84;
+    outputMeterLights[4][8] = objects.output_80_to_94;
+    outputMeterLights[4][9] = objects.output_90_to_99;
+    outputMeterLights[4][10] = objects.output_max_light_4;
+    outputMeterLights[4][11] = objects.output_peak_light_4;
+}
+
 }  // namespace
 
 extern "C" {
@@ -274,6 +447,8 @@ void uiBridgeInit() {
     syncWetDryUi();
     syncCurveUi();
     syncResetUi();
+    initMeterWidgets();
+    uiBridgeSetMeterLevels(0.0f, 0.0f);
 }
 
 void uiBridgeUpdate() {
@@ -285,6 +460,23 @@ void uiBridgeUpdate() {
 
     int32_t curve = get_var_transition_curve_index();
     if (curve != lastCurveIndex) syncCurveUi();
+}
+
+void uiBridgeSetMeterLevels(float inputLevel, float outputLevel) {
+    int index = currentScreenId - 1;
+    if (index < 0 || index >= kMeterScreenCount) return;
+
+    uint16_t inputMask = meterLevelToMask(inputLevel);
+    if (inputMask != lastInputMeterMask[index]) {
+        applyMeterMask(inputMeterLights[index], inputMask);
+        lastInputMeterMask[index] = inputMask;
+    }
+
+    uint16_t outputMask = meterLevelToMask(outputLevel);
+    if (outputMask != lastOutputMeterMask[index]) {
+        applyMeterMask(outputMeterLights[index], outputMask);
+        lastOutputMeterMask[index] = outputMask;
+    }
 }
 
 void uiBridgeRotate(int delta) {
