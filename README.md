@@ -96,6 +96,12 @@ Serial monitor runs at 115200 baud.
 
 ## Known issues / next up
 
+- **IMMEDIATE TODO — Teensy LED / pin 13 headphone clicks:** the onboard LED
+  shares pin 13 with display SCK, so it flickers with display updates and adds
+  clicks to the headphones. Options: remove the LED/resistor (kills it, no
+  rewiring) or move the display to SPI1 (pins 27/26/1) and hold pin 13 off.
+  See [docs/pinout.md](docs/pinout.md#onboard-led--pin-13-noise) for details.
+  Do not try to drive pin 13 low in software while the display uses it.
 - Test the wired UI controls, threshold/curve behavior, and meters on guitar.
   The firmware default threshold is 500 Hz with the medium curve.
 - Wet/dry is now a crossfade: 0% dry only, 50% equal amounts of dry and
@@ -107,9 +113,7 @@ Serial monitor runs at 115200 baud.
   should be cleaned up before the next UI export.
 - The Tuner menu entry has no screen yet.
 - Display pins are documented in [docs/pinout.md](docs/pinout.md) and verified
-  on the hardware. The Teensy onboard LED shares pin 13 with display SCK, so
-  it flickers with display updates and can add clicks to the headphones; see
-  the pinout doc for the LED removal / SPI1 options.
+  on the hardware.
 - Clean house output, output limiter, input/output volume wiring, and settings
   persistence are not built yet.
 
