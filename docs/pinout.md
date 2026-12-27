@@ -37,38 +37,38 @@ drives those pins low.
 | CS | 22 | Free pin (was 10, which is Audio Shield SD CS) |
 | RESET | 3.3V | Tied high; firmware uses `TFT_RST = 255` (was 8, Audio I2S RX) |
 | D/C | 9 | Free pin |
-| SDI / MOSI | 11 | Shared SPI (Audio Shield SD/flash) |
-| SCK | 13 | Shared SPI |
-| SDO / MISO | 12 | Shared SPI |
+| SDI / MOSI | 26 | SPI1 (kept off Audio Shield SPI0) |
+| SCK | 27 | SPI1 (kept off pin 13 / onboard LED) |
+| SDO / MISO | 1 | SPI1 |
 | LED / backlight | VIN through resistor | See backlight note below |
 
 Firmware pin defines in `firmware/src/main.cpp`:
 
 ```cpp
-#define TFT_CS   22
-#define TFT_DC    9
-#define TFT_RST  255   // unused; reset tied to 3.3V
+#define TFT_CS    22
+#define TFT_DC     9
+#define TFT_RST   255   // unused; reset tied to 3.3V
+#define TFT_MOSI  26    // SPI1
+#define TFT_SCLK  27    // SPI1
+#define TFT_MISO   1    // SPI1
 ```
 
-The `ILI9341_t3` constructor keeps the default hardware SPI pins
-(MOSI 11, SCK 13, MISO 12).
+The display runs on **SPI1** via the `ILI9341_t3n` library (it selects the SPI
+port from the MOSI/SCK/MISO pins). This keeps display clock off pin 13, which
+is also the Teensy 4.1 onboard LED, and leaves SPI0 (11/12/13) for the Audio
+Shield SD/flash chips.
 
-### Onboard LED / pin 13 noise
+### Onboard LED / pin 13 noise (resolved)
 
-On the Teensy 4.1 the onboard LED is hardwired to **pin 13**, which is also the
-display SPI clock. The LED therefore flickers with display traffic and its
-current pulses can couple clicks into the headphone output. There is no
-software way to disable that LED independently while the display uses pin 13.
+The Teensy 4.1 onboard LED is hardwired to **pin 13**, which was the display
+SPI0 clock, so display traffic made it flicker and coupled clicks into the
+headphones. With the display now on SPI1, pin 13 is free and `setup()` holds it
+constant (`pinMode(13, OUTPUT); digitalWrite(13, TEENSY_LED_ON)`), so the LED
+no longer toggles. `TEENSY_LED_ON` is `0` (LED off) by default; set it to `1`
+to keep the LED lit as a power indicator.
 
-To eliminate the noise, either:
-
-- Remove the onboard LED (or its series resistor) on the Teensy 4.1. Pin 13
-  still works for display SPI; the LED is simply gone.
-- Or move the display off pin 13 to SPI1 (SCK 27, MOSI 26, MISO 1) and use a
-  driver that supports SPI1, freeing pin 13 so firmware can hold the LED off.
-
-If clicks remain after removing the LED, the next step is to reduce display
-update traffic or move the display to its own SPI bus.
+If clicks ever return with heavy display activity, the next step is to reduce
+display update traffic or add decoupling on the display/backlight supply.
 
 ### Backlight resistor
 
@@ -91,13 +91,14 @@ current-limiting resistor.
 
 ## Touch controller (optional, not used yet)
 
-The XPT2046 touch controller shares the same SPI bus:
+The XPT2046 touch controller should share the display's SPI1 bus if added
+later:
 
-- T_CLK -> 13 (SCK), T_DIN -> 11 (MOSI), T_DO -> 12 (MISO)
+- T_CLK -> 27 (SCK), T_DIN -> 26 (MOSI), T_DO -> 1 (MISO)
 - T_CS must NOT use pin 8 (Audio I2S RX). If touch is not used, tie T_CS high
   (3.3V) or use a free pin such as 14/16/17 and keep it high.
-- T_IRQ is optional; pin 22 is now used by display CS, so use another free pin
-  if touch interrupts are added later.
+- T_IRQ is optional; pin 22 is used by display CS, so use another free pin if
+  touch interrupts are added later.
 
 ## Control input (clickable rotary encoder)
 
@@ -140,10 +141,10 @@ Until the encoder is wired, the serial monitor has a bring-up console; type
 
 ## Free pins on Teensy 4.1 with the Audio Shield
 
-Available candidates include 0, 1, 5, 14, 16, 17, and the extra Teensy 4.1
-pins 24-33 (verify what is physically accessible in the final enclosure).
-Pins 9 and 22 are used by the display, and pins 2/3/4 are used by the encoder
-in the current firmware.
+Available candidates include 0, 5, 14, 16, 17, 24, 25, 28, 29, 30, 31, 32, 33
+(verify what is physically accessible in the final enclosure). Pins 9, 22, 1,
+26, and 27 are used by the display, and pins 2/3/4 are used by the encoder in
+the current firmware.
 
 ## Wiring checklist
 
@@ -152,9 +153,9 @@ in the current firmware.
 - [ ] Display CS -> pin 22
 - [ ] Display RESET -> 3.3V
 - [ ] Display D/C -> pin 9
-- [ ] Display SDI/MOSI -> pin 11
-- [ ] Display SCK -> pin 13
-- [ ] Display SDO/MISO -> pin 12
+- [ ] Display SDI/MOSI -> pin 26 (SPI1)
+- [ ] Display SCK -> pin 27 (SPI1)
+- [ ] Display SDO/MISO -> pin 1 (SPI1)
 - [ ] Display LED/backlight -> VIN through resistor (100-470 ohm)
 - [ ] Touch T_CS tied high or on a free pin (not pin 8) if touch is present
 - [ ] Encoder A (bottom) -> pin 2

@@ -9,7 +9,7 @@
 #include <string.h>
 
 #include <lvgl.h>
-#include <ILI9341_t3.h>
+#include <ILI9341_t3n.h>
 
 // --- EEZ Studio UI ---
 #include "ui.h"
@@ -25,13 +25,26 @@
 // --- Display Hardware Configuration ---
 // Pin 9 is free on the Audio Shield. Pin 22 is also free.
 // RST tied to 3.3V (255 = unused) because pin 8 is Audio Shield I2S RX.
-// MOSI/SCK/MISO stay on hardware SPI 11/13/12 (shared with the Audio Shield's
-// SD/flash chips, which stay deselected via their own pull-up CS pins 10/6).
-#define TFT_CS   22
-#define TFT_DC    9
-#define TFT_RST  255
+// The display runs on SPI1 (MOSI 26, SCK 27, MISO 1) instead of the default
+// SPI0 pins 11/12/13. This keeps display clock off pin 13, which on the
+// Teensy 4.1 is also the onboard LED: driving SPI0 SCK there made the LED
+// flicker and couple clicks into the headphone output. SPI0 (11/12/13) stays
+// reserved for the Audio Shield SD/flash chips, which remain deselected via
+// their pull-up CS pins 10/6.
+#define TFT_CS    22
+#define TFT_DC     9
+#define TFT_RST   255
+#define TFT_MOSI  26
+#define TFT_SCLK  27
+#define TFT_MISO   1
 
-ILI9341_t3 tft = ILI9341_t3(TFT_CS, TFT_DC, TFT_RST);
+// Onboard LED is on pin 13. It is no longer the display SCK, so hold it
+// constant. LOW = off (minimum noise). Set HIGH to keep it lit as a power
+// indicator (also silent, since it no longer toggles).
+#define TEENSY_LED_ON 0
+
+ILI9341_t3n tft = ILI9341_t3n(TFT_CS, TFT_DC, TFT_RST, TFT_MOSI, TFT_SCLK,
+                               TFT_MISO);
 
 // --- LVGL Display Buffer ---
 // Partial-size buffer (40 rows) instead of full frame.
@@ -76,7 +89,7 @@ void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_ma
     uint32_t w = (area->x2 - area->x1 + 1);
     uint32_t h = (area->y2 - area->y1 + 1);
 
-    // ILI9341_t3's way of pushing a pixel rectangle
+    // ILI9341_t3n's way of pushing a pixel rectangle
     tft.writeRect(area->x1, area->y1, w, h, (uint16_t *)color_map);
 
     lv_disp_flush_ready(drv);
@@ -187,6 +200,11 @@ void setup() {
 
     // === Initialize Display ===
     Serial.println("[1/3] Initializing display...");
+
+    // Pin 13 is the Teensy 4.1 onboard LED; keep it constant (see defines).
+    pinMode(13, OUTPUT);
+    digitalWrite(13, TEENSY_LED_ON);
+
     tft.begin();
     tft.setRotation(1);  // 1 = landscape, 320 wide x 240 tall
     tft.fillScreen(ILI9341_BLACK);

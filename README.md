@@ -28,6 +28,8 @@ Hardware bring-up is verified on the real Teensy 4.1 setup:
   support only
 - Clickable rotary encoder input (pins 2/3/4) and a temporary serial console
   for testing before the physical control is wired
+- Display moved to SPI1 (MOSI 26, SCK 27, MISO 1) so it no longer shares the
+  Audio Shield SPI0 bus or pin 13 / the onboard LED (avoids LED-coupled clicks)
 
 Not implemented yet:
 
@@ -96,12 +98,11 @@ Serial monitor runs at 115200 baud.
 
 ## Known issues / next up
 
-- **IMMEDIATE TODO — Teensy LED / pin 13 headphone clicks:** the onboard LED
-  shares pin 13 with display SCK, so it flickers with display updates and adds
-  clicks to the headphones. Options: remove the LED/resistor (kills it, no
-  rewiring) or move the display to SPI1 (pins 27/26/1) and hold pin 13 off.
-  See [docs/pinout.md](docs/pinout.md#onboard-led--pin-13-noise) for details.
-  Do not try to drive pin 13 low in software while the display uses it.
+- **VERIFY — Teensy LED / pin 13 headphone clicks:** the display was moved to
+  SPI1 (MOSI 26, SCK 27, MISO 1) and `setup()` holds pin 13 constant
+  (`TEENSY_LED_ON`, default off), so the onboard LED no longer toggles with
+  display updates. Needs a flash + listen test on hardware. See
+  [docs/pinout.md](docs/pinout.md#onboard-led--pin-13-noise-resolved).
 - Test the wired UI controls, threshold/curve behavior, and meters on guitar.
   The firmware default threshold is 500 Hz with the medium curve.
 - Wet/dry is now a crossfade: 0% dry only, 50% equal amounts of dry and
