@@ -83,6 +83,9 @@ constexpr float kSupportSmoothingTau = 0.03f;
 constexpr float kMixSmoothingTau = 0.02f;
 constexpr float kMeterFloorDb = -48.0f;
 constexpr float kMeterReleaseTau = 0.30f;
+// Meters are temporarily disabled while the display/power noise is resolved.
+// Constant meter redraws were the main source of headphone clicks.
+constexpr bool kEnableMeters = false;
 
 // --- LVGL Flush Callback ---
 void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map) {
@@ -322,24 +325,26 @@ void loop() {
     }
 
     // === Input/output meters ===
-    static float displayedInputLevel = 0.0f;
-    static float displayedOutputLevel = 0.0f;
+    if (kEnableMeters) {
+        static float displayedInputLevel = 0.0f;
+        static float displayedOutputLevel = 0.0f;
 
-    float inputLevel = displayedInputLevel * expf(-dt / kMeterReleaseTau);
-    if (inputPeak.available()) {
-        float level = peakToMeterLevel(inputPeak.read());
-        if (level > inputLevel) inputLevel = level;
+        float inputLevel = displayedInputLevel * expf(-dt / kMeterReleaseTau);
+        if (inputPeak.available()) {
+            float level = peakToMeterLevel(inputPeak.read());
+            if (level > inputLevel) inputLevel = level;
+        }
+        displayedInputLevel = inputLevel;
+
+        float outputLevel = displayedOutputLevel * expf(-dt / kMeterReleaseTau);
+        if (outputPeak.available()) {
+            float level = peakToMeterLevel(outputPeak.read());
+            if (level > outputLevel) outputLevel = level;
+        }
+        displayedOutputLevel = outputLevel;
+
+        uiBridgeSetMeterLevels(displayedInputLevel, displayedOutputLevel);
     }
-    displayedInputLevel = inputLevel;
-
-    float outputLevel = displayedOutputLevel * expf(-dt / kMeterReleaseTau);
-    if (outputPeak.available()) {
-        float level = peakToMeterLevel(outputPeak.read());
-        if (level > outputLevel) outputLevel = level;
-    }
-    displayedOutputLevel = outputLevel;
-
-    uiBridgeSetMeterLevels(displayedInputLevel, displayedOutputLevel);
 
     // === Audio Processing (serial output stays intact) ===
     if (notefreq1.available()) {

@@ -70,6 +70,31 @@ to keep the LED lit as a power indicator.
 If clicks ever return with heavy display activity, the next step is to reduce
 display update traffic or add decoupling on the display/backlight supply.
 
+### Residual screen-update noise
+
+Moving the display to SPI1 and holding pin 13 off removed the LED toggling, but
+clicks were still present on any screen update. That points to display
+SPI/current/power coupling into the analog audio path rather than the LED.
+
+Current firmware choice: input/output meter updates are disabled
+(`kEnableMeters = false` in `main.cpp`) so there are no constant meter redraws
+during performance; the UI still animates and redraws on navigation/settings
+changes. Re-enable meters with `kEnableMeters = true` once power/ground noise
+is fixed.
+
+Hardware checks:
+
+- Keep the SPI1 wires (26/27/1) short and away from the audio input and
+  headphone wiring; run a ground wire alongside them.
+- Add bulk + bypass decoupling across the display VCC/GND near the display
+  (for example 100-470 uF electrolytic plus 0.1 uF ceramic) and a 10-100 uF
+  cap across Teensy VIN/GND.
+- Power the display/backlight from a separate filtered 5V feed (or regulator)
+  with a single star ground back to the Teensy, rather than sharing the
+  Teensy 5V rail with the Audio Shield.
+- Test with the backlight temporarily disconnected to see whether the noise
+  is coming from display logic/SPI or from the backlight supply.
+
 ### Backlight resistor
 
 Do **not** connect the display LED/backlight pin directly to VIN — it needs a

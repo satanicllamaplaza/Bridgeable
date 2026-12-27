@@ -23,7 +23,9 @@ Hardware bring-up is verified on the real Teensy 4.1 setup:
 - Threshold + soft/medium/hard transition curve shaping the support level
 - UI controls wired to the app state: threshold slider, transition curve
   roller + curve graphics, wet/dry slider, main-menu navigation, reset
-- Live input and output peak meters on every screen
+- Live input and output peak meters on every screen (temporarily disabled in
+  firmware while display/power noise is investigated; set `kEnableMeters = true`
+  in `main.cpp` to re-enable)
 - Dry/wet crossfade: 0% dry instrument only, 50% equal amounts, 100% octave
   support only
 - Clickable rotary encoder input (pins 2/3/4) and a temporary serial console
@@ -98,11 +100,13 @@ Serial monitor runs at 115200 baud.
 
 ## Known issues / next up
 
-- **VERIFY — Teensy LED / pin 13 headphone clicks:** the display was moved to
-  SPI1 (MOSI 26, SCK 27, MISO 1) and `setup()` holds pin 13 constant
-  (`TEENSY_LED_ON`, default off), so the onboard LED no longer toggles with
-  display updates. Needs a flash + listen test on hardware. See
-  [docs/pinout.md](docs/pinout.md#onboard-led--pin-13-noise-resolved).
+- **Noise still present on any screen update, even after the pin 13/SPI1
+  change.** The LED no longer toggles and pin 13 is held off, so the remaining
+  coupling is display SPI/current/power related. Input/output meter updates
+  are disabled for now (`kEnableMeters = false` in `main.cpp`) so the UI only
+  redraws for navigation/settings changes. Display animations are restored.
+  Next step is power/ground cleanup around the display (see
+  [docs/pinout.md](docs/pinout.md#residual-screen-update-noise)).
 - Test the wired UI controls, threshold/curve behavior, and meters on guitar.
   The firmware default threshold is 500 Hz with the medium curve.
 - Wet/dry is now a crossfade: 0% dry only, 50% equal amounts of dry and

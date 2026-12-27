@@ -343,6 +343,15 @@ void initMeterWidgets() {
     outputMeterLights[4][9] = objects.output_90_to_99;
     outputMeterLights[4][10] = objects.output_max_light_4;
     outputMeterLights[4][11] = objects.output_peak_light_4;
+
+    // Start every screen with its meters dimmed (off). When meters are
+    // disabled in main.cpp this keeps them from showing as fully lit.
+    for (int s = 0; s < kMeterScreenCount; ++s) {
+        applyMeterMask(inputMeterLights[s], 0);
+        applyMeterMask(outputMeterLights[s], 0);
+        lastInputMeterMask[s] = 0;
+        lastOutputMeterMask[s] = 0;
+    }
 }
 
 }  // namespace
