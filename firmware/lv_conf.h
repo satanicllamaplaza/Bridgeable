@@ -5,6 +5,8 @@
 #define LV_COLOR_DEPTH 16
 
 /* ===== Memory ===== */
+/* Put large constant LVGL data (fonts, images) in Teensy 4 flash, not RAM1. */
+#define LV_ATTRIBUTE_LARGE_CONST __attribute__((section(".flashmem")))
 #define LV_MEM_CUSTOM 0
 #define LV_MEM_SIZE (64U * 1024U)  /* 64 KB — more room with 19 fonts loaded */
 #define LV_MEM_ADR 0
