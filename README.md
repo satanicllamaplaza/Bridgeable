@@ -62,9 +62,9 @@ Serial monitor runs at 115200 baud.
 
 ## Known issues / next up
 
-- Display pins currently conflict with the Audio Shield: `TFT_RST` is on pin 8
-  (Teensy 4 I2S RX data) and `TFT_CS` is on pin 10 (Audio Shield SD card CS).
-  Pin assignments will be corrected and documented in the hardware baseline pass.
+- Display pin assignment is documented in [docs/pinout.md](docs/pinout.md)
+  and the firmware now uses the non-conflicting pins. Hardware verification on
+  the real device is still pending.
 - EEZ generated UI currently has some mismatched variable bindings (string vs
   numeric getters) that will be fixed when the UI is wired to real app state.
 - Audio effect (octave-down support voice), controls, and settings persistence are
@@ -74,6 +74,7 @@ Serial monitor runs at 115200 baud.
 
 - [Product definition](docs/product.md)
 - [Architecture notes](docs/architecture.md)
+- [Pin map](docs/pinout.md)
 - [Build and flash](docs/build-and-flash.md)
 - Datasheets and proven passthrough reference code: `docs/reference/`
 - [Teensy Audio Library](https://www.pjrc.com/teensy/td_libs_Audio.html)

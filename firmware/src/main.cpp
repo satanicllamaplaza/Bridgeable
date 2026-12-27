@@ -15,9 +15,13 @@
 #include "vars.h"
 
 // --- Display Hardware Configuration ---
-#define TFT_CS   10
+// Pin 9 is free on the Audio Shield. Pin 22 is also free.
+// RST tied to 3.3V (255 = unused) because pin 8 is Audio Shield I2S RX.
+// MOSI/SCK/MISO stay on hardware SPI 11/13/12 (shared with the Audio Shield's
+// SD/flash chips, which stay deselected via their own pull-up CS pins 10/6).
+#define TFT_CS   22
 #define TFT_DC    9
-#define TFT_RST   8
+#define TFT_RST  255
 
 ILI9341_t3 tft = ILI9341_t3(TFT_CS, TFT_DC, TFT_RST);
 
