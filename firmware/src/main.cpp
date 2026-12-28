@@ -152,10 +152,10 @@ void handleSerialCommand(const char *line) {
         uiBridgeResetDefaults();
         Serial.println("Settings reset");
     } else if (strcmp(line, "mute") == 0) {
-        sgtl5000_1.volumeInteger(0);
+        sgtl5000_1.muteHeadphone();
         Serial.println("Headphones muted");
     } else if (strcmp(line, "unmute") == 0) {
-        sgtl5000_1.volumeInteger(0x40);
+        sgtl5000_1.unmuteHeadphone();
         Serial.println("Headphones unmuted");
     } else if (strcmp(line, "b") == 0 || strcmp(line, "back") == 0) {
         uiBridgeBack();
