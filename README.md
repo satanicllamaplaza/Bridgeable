@@ -84,6 +84,7 @@ x            click current UI item
 b            back to main menu
 r            reset settings
 p            print current settings
+mute/unmute  mute or unmute headphones
 ```
 
 ## Build and flash

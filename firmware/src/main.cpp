@@ -127,6 +127,7 @@ void printSerialHelp() {
     Serial.println("  x / click    click current UI item");
     Serial.println("  b / back     back to main screen");
     Serial.println("  r / reset    reset settings to defaults");
+    Serial.println("  mute/unmute  mute or unmute headphone output");
 }
 
 void printSerialState() {
@@ -150,6 +151,12 @@ void handleSerialCommand(const char *line) {
     } else if (strcmp(line, "r") == 0 || strcmp(line, "reset") == 0) {
         uiBridgeResetDefaults();
         Serial.println("Settings reset");
+    } else if (strcmp(line, "mute") == 0) {
+        sgtl5000_1.volumeInteger(0);
+        Serial.println("Headphones muted");
+    } else if (strcmp(line, "unmute") == 0) {
+        sgtl5000_1.volumeInteger(0x40);
+        Serial.println("Headphones unmuted");
     } else if (strcmp(line, "b") == 0 || strcmp(line, "back") == 0) {
         uiBridgeBack();
     } else if (strcmp(line, "x") == 0 || strcmp(line, "click") == 0) {
