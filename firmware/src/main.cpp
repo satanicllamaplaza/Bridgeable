@@ -180,12 +180,16 @@ void handleSerialCommand(const char *line) {
 void pollSerialConsole() {
     while (Serial.available() > 0) {
         char c = static_cast<char>(Serial.read());
-        if (c == '\r') continue;
-        if (c == '\n') {
-            serialLine[serialLineLength] = '\0';
-            if (serialLineLength > 0) handleSerialCommand(serialLine);
-            serialLineLength = 0;
+        if (c == '\r' || c == '\n') {
+            if (serialLineLength > 0) {
+                Serial.println();
+                serialLine[serialLineLength] = '\0';
+                handleSerialCommand(serialLine);
+                serialLineLength = 0;
+            }
         } else if (serialLineLength < sizeof(serialLine) - 1) {
+            // Echo so commands are visible in monitors without local echo.
+            if (c >= 32 && c <= 126) Serial.write(c);
             serialLine[serialLineLength++] = c;
         }
     }
