@@ -23,9 +23,9 @@ Hardware bring-up is verified on the real Teensy 4.1 setup:
 - Threshold + soft/medium/hard transition curve shaping the support level
 - UI controls wired to the app state: threshold slider, transition curve
   roller + curve graphics, wet/dry slider, main-menu navigation, reset
-- Live input and output peak meters on every screen (temporarily disabled in
-  firmware while display/power noise is investigated; set `kEnableMeters = true`
-  in `main.cpp` to re-enable)
+- Live input and output peak meters on every screen (off by default while
+  display/power noise is investigated; toggle at runtime with `meters on` /
+  `meters off` in the serial console)
 - Dry/wet crossfade: 0% dry instrument only, 50% equal amounts, 100% octave
   support only
 - Clickable rotary encoder input (pins 2/3/4) and a temporary serial console
@@ -85,6 +85,7 @@ b            back to main menu
 r            reset settings
 p            print current settings
 mute/unmute  mute or unmute headphones
+meters on/off  enable/disable input/output meters
 ```
 
 ## Build and flash
@@ -104,7 +105,7 @@ Serial monitor runs at 115200 baud.
 - **Noise still present on any screen update, even after the pin 13/SPI1
   change.** The LED no longer toggles and pin 13 is held off, so the remaining
   coupling is display SPI/current/power related. Input/output meter updates
-  are disabled for now (`kEnableMeters = false` in `main.cpp`) so the UI only
+  are off by default (`meters on` toggles them at runtime) so the UI only
   redraws for navigation/settings changes. Display animations are restored.
   Next step is power/ground cleanup around the display (see
   [docs/pinout.md](docs/pinout.md#residual-screen-update-noise)).

@@ -90,9 +90,10 @@ gains are smoothed before reaching the mixer to avoid clicks.
 `AudioAnalyzePeak` taps the mono line input and the monitor mixer output for
 the on-screen input/output meters. The meter levels use a -48 dB to 0 dB scale
 with fast attack and a 300 ms release, and `ui_bridge` lights the matching
-segments on whichever screen is active. Meter UI updates are currently
-disabled (`kEnableMeters = false` in `main.cpp`) while display power/ground
-noise is investigated; constant meter redraws were the main source of clicks.
+segments on whichever screen is active. Meter UI updates are off by default
+while display power/ground noise is investigated; use the serial command
+`meters on` / `meters off` to test without rebuilding (constant meter redraws
+were the main source of clicks).
 
 ## UI
 

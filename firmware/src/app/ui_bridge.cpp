@@ -488,6 +488,15 @@ void uiBridgeSetMeterLevels(float inputLevel, float outputLevel) {
     }
 }
 
+void uiBridgeClearMeters() {
+    for (int s = 0; s < kMeterScreenCount; ++s) {
+        applyMeterMask(inputMeterLights[s], 0);
+        applyMeterMask(outputMeterLights[s], 0);
+        lastInputMeterMask[s] = 0;
+        lastOutputMeterMask[s] = 0;
+    }
+}
+
 void uiBridgeRotate(int delta) {
     if (delta == 0) return;
 

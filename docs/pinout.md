@@ -76,11 +76,11 @@ Moving the display to SPI1 and holding pin 13 off removed the LED toggling, but
 clicks were still present on any screen update. That points to display
 SPI/current/power coupling into the analog audio path rather than the LED.
 
-Current firmware choice: input/output meter updates are disabled
-(`kEnableMeters = false` in `main.cpp`) so there are no constant meter redraws
-during performance; the UI still animates and redraws on navigation/settings
-changes. Re-enable meters with `kEnableMeters = true` once power/ground noise
-is fixed.
+Current firmware choice: input/output meter updates are off by default so
+there are no constant meter redraws during performance; the UI still animates
+and redraws on navigation/settings changes. Use the serial command `meters on`
+to enable them for testing (and `meters off` to disable), then test power/ground
+noise fixes without rebuilding.
 
 Hardware checks:
 

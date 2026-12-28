@@ -83,9 +83,6 @@ constexpr float kSupportSmoothingTau = 0.03f;
 constexpr float kMixSmoothingTau = 0.02f;
 constexpr float kMeterFloorDb = -48.0f;
 constexpr float kMeterReleaseTau = 0.30f;
-// Meters are temporarily disabled while the display/power noise is resolved.
-// Constant meter redraws were the main source of headphone clicks.
-constexpr bool kEnableMeters = false;
 
 // --- LVGL Flush Callback ---
 void lv_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map) {
@@ -104,6 +101,10 @@ namespace {
 
 char serialLine[48];
 uint8_t serialLineLength = 0;
+
+// Runtime switch so meters can be tested without rebuilding. Off by default
+// because constant meter redraws were the main source of headphone clicks.
+bool metersEnabled = false;
 
 float peakToMeterLevel(float peak) {
     if (!(peak > 0.0001f)) return 0.0f;
@@ -128,6 +129,7 @@ void printSerialHelp() {
     Serial.println("  b / back     back to main screen");
     Serial.println("  r / reset    reset settings to defaults");
     Serial.println("  mute/unmute  mute or unmute headphone output");
+    Serial.println("  meters on/off  enable or disable input/output meters");
 }
 
 void printSerialState() {
@@ -138,7 +140,9 @@ void printSerialState() {
     Serial.print(" | Wet/Dry: ");
     Serial.print(get_var_wet_dry_percentage(), 0);
     Serial.print("% | Screen: ");
-    Serial.println(uiBridgeCurrentScreen());
+    Serial.print(uiBridgeCurrentScreen());
+    Serial.print(" | Meters: ");
+    Serial.println(metersEnabled ? "ON" : "OFF");
 }
 
 void handleSerialCommand(const char *line) {
@@ -157,6 +161,21 @@ void handleSerialCommand(const char *line) {
     } else if (strcmp(line, "unmute") == 0) {
         sgtl5000_1.unmuteHeadphone();
         Serial.println("Headphones unmuted");
+    } else if (strncmp(line, "meters", 6) == 0) {
+        const char *arg = line + 6;
+        while (*arg == ' ') arg++;
+        if (strcmp(arg, "on") == 0 || strcmp(arg, "1") == 0) {
+            metersEnabled = true;
+        } else if (strcmp(arg, "off") == 0 || strcmp(arg, "0") == 0) {
+            metersEnabled = false;
+        } else {
+            metersEnabled = !metersEnabled;
+        }
+        if (!metersEnabled) {
+            uiBridgeClearMeters();
+        }
+        Serial.print("Meters: ");
+        Serial.println(metersEnabled ? "ON" : "OFF");
     } else if (strcmp(line, "b") == 0 || strcmp(line, "back") == 0) {
         uiBridgeBack();
     } else if (strcmp(line, "x") == 0 || strcmp(line, "click") == 0) {
@@ -336,7 +355,7 @@ void loop() {
     }
 
     // === Input/output meters ===
-    if (kEnableMeters) {
+    if (metersEnabled) {
         static float displayedInputLevel = 0.0f;
         static float displayedOutputLevel = 0.0f;
 
