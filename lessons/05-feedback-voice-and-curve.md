@@ -1,3 +1,12 @@
+---
+project: bridgeable
+lesson: 05
+title: Feedback Voice and Support Curve
+topics: [zero-crossing-detection, sub-octave-divider, envelope-follower, threshold-frequency, transition-curve, gain-smoothing]
+status: unread
+updated: 2026-12-29
+---
+
 # Lesson 05: Feedback Voice and Support Curve
 
 ## Goal

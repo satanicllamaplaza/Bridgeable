@@ -1,3 +1,12 @@
+---
+project: bridgeable
+lesson: 02
+title: Hardware and Power
+topics: [power-rails, common-ground, decoupling, power-sequencing]
+status: unread
+updated: 2026-12-29
+---
+
 # Lesson 02: Hardware and Power
 
 ## Goal

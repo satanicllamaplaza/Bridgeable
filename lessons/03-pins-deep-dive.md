@@ -1,3 +1,12 @@
+---
+project: bridgeable
+lesson: 03
+title: Pins Deep Dive
+topics: [gpio, logic-levels, i2s, i2c, spi, interrupts, pull-up-resistors]
+status: unread
+updated: 2026-12-29
+---
+
 # Lesson 03: Pins Deep Dive
 
 ## Goal

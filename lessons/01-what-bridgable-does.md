@@ -1,3 +1,12 @@
+---
+project: bridgeable
+lesson: 01
+title: What BridgeAble Does
+topics: [signal-flow, dry-wet-crossfade, threshold-frequency, transition-curve]
+status: unread
+updated: 2026-12-29
+---
+
 # Lesson 01: What BridgeAble Does
 
 ## Goal
