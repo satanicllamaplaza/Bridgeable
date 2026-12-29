@@ -2,7 +2,7 @@
 project: bridgeable
 lesson: 04
 title: Audio Path and Codec
-topics: [audio-graph, i2s, sgtl5000, audio-mixer, gain-smoothing]
+topics: [audio_graph, i2s, sgtl5000, audio_mixer, gain_smoothing]
 status: unread
 updated: 2026-12-29
 ---

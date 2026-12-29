@@ -43,8 +43,8 @@ brain/                          # the aggregator repo
 │   ├── README.md               # generated index, grouped by area
 │   ├── i2s.md
 │   ├── audio-graph.md
-│   ├── gain-smoothing.md
-│   ├── rotary-encoder.md
+│   ├── gain_smoothing.md
+│   ├── rotary_encoder.md
 │   └── ...
 ├── maps/                       # Maps of Content: curated reading paths
 │   └── embedded-audio.md       # "if you want to understand the pedal, read these in order"
@@ -84,7 +84,7 @@ Every lab note declares the concepts it touches. This is the single piece of met
 lesson: 04
 title: Audio Path and Codec
 project: bridgeable
-concepts: [i2s, audio-graph, gain-smoothing, sgtl5000]
+concepts: [i2s, audio_graph, gain_smoothing, sgtl5000]
 status: read          # unread | read | verified
 updated: 2026-12-29
 ---
@@ -157,7 +157,7 @@ A `verified` concept note must have at least one "Where I used it" link to a lab
 ```markdown
 ## Where I used it
 
-- [Bridgeable 04 — Audio Path and Codec](../../Bridgeable/lessons/04-audio-path-and-codec.md#codec-setup)
+- [Bridgeable 04 — Audio Path and Codec](lessons/04_audio_path_and_codec.md#codec-setup)
   — SGTL5000 line-in, 256×fs MCLK, `AudioMemory(80)` block queue
 - [Project N 0x — ...](#)
   — different codec, same clock math

@@ -2,7 +2,7 @@
 project: bridgeable
 lesson: 06
 title: UI, Controls, and Serial Console
-topics: [lvgl, eez-studio, rotary-encoder, quadrature-encoding, serial-console, debouncing]
+topics: [lvgl, eez_studio, rotary_encoder, quadrature_encoding, serial_console, debouncing]
 status: unread
 updated: 2026-12-29
 ---

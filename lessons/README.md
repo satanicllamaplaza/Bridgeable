@@ -11,14 +11,14 @@ tour. The **pins** lesson is intentionally the deepest one.
 
 ## Suggested reading order
 
-1. [What BridgeAble does](01-what-bridgable-does.md)
-2. [Hardware and power](02-hardware-and-power.md)
-3. [Pins deep dive](03-pins-deep-dive.md)
-4. [Audio path and codec](04-audio-path-and-codec.md)
-5. [Feedback voice and support curve](05-feedback-voice-and-curve.md)
-6. [UI, controls, and serial console](06-ui-controls-and-serial.md)
-7. [Noise debugging lessons](07-noise-debugging-lessons.md)
-8. [Build, flash, and repository](08-build-flash-and-repo.md)
+1. [What BridgeAble does](01_what_bridgable_does.md)
+2. [Hardware and power](02_hardware_and_power.md)
+3. [Pins deep dive](03_pins_deep_dive.md)
+4. [Audio path and codec](04_audio_path_and_codec.md)
+5. [Feedback voice and support curve](05_feedback_voice_and_curve.md)
+6. [UI, controls, and serial console](06_ui_controls_and_serial.md)
+7. [Noise debugging lessons](07_noise_debugging_lessons.md)
+8. [Build, flash, and repository](08_build_flash_and_repo.md)
 
 ## Progress checklist
 
@@ -52,5 +52,4 @@ tour. The **pins** lesson is intentionally the deepest one.
 - Product definition: [`docs/product.md`](../docs/product.md)
 - Architecture notes: [`docs/architecture.md`](../docs/architecture.md)
 - Wiring and pin map: [`docs/pinout.md`](../docs/pinout.md)
-- Build and flash: [`docs/build-and-flash.md`](../docs/build-and-flash.md)
-- Lesson template: [`LESSON_PLAN_TEMPLATE.md`](../LESSON_PLAN_TEMPLATE.md)
+- Build and flash: [`docs/build_and_flash.md`](../docs/build_and_flash.md)

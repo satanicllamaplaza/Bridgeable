@@ -2,7 +2,7 @@
 project: bridgeable
 lesson: 08
 title: Build, Flash, and Repository
-topics: [platformio, git, embedded-build-toolchain, eez-studio]
+topics: [platformio, git, embedded_build_toolchain, eez_studio]
 status: unread
 updated: 2026-12-29
 ---

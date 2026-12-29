@@ -2,7 +2,7 @@
 project: bridgeable
 lesson: 07
 title: Noise Debugging Lessons
-topics: [electrical-noise, common-ground, decoupling, debugging-methodology]
+topics: [electrical_noise, common_ground, decoupling, debugging_methodology]
 status: unread
 updated: 2026-12-29
 ---
