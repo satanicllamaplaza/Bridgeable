@@ -1,3 +1,5 @@
+> **AI disclosure:** Built as part of my personal learning program with heavy AI assistance. [Read the full AI disclosure](AI_DISCLAIMER.md).
+
 # BridgeAble
 
 BridgeAble is an open-source assistive audio pedal for musicians with hearing loss
